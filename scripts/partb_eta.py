@@ -49,7 +49,12 @@ def main():
     except Exception as exc: print("XGBoost not run:",repr(exc))
     val=pd.DataFrame([{"model":n,**m} for n,_,m in runs]).sort_values("RMSE")
     chosen_name=str(val.iloc[0].model); chosen={n:m for n,m,_ in runs}[chosen_name]
-    prep.fit(Xall); Aall=prep.transform(Xall); chosen.fit(Aall,yall); pred=chosen.predict(prep.transform(Xtest)); final=metrics(ytest,pred)
+    prep.fit(Xall); Aall=prep.transform(Xall)
+    if chosen_name=="XGBoost":
+        from xgboost import XGBRegressor
+        best_iter=int(getattr(chosen,"best_iteration",999))
+        chosen=XGBRegressor(n_estimators=max(1,best_iter+1),max_depth=5,learning_rate=.035,subsample=.85,colsample_bytree=.85,reg_lambda=2,objective="reg:squarederror",eval_metric="rmse",random_state=42,n_jobs=-1)
+    chosen.fit(Aall,yall); pred=chosen.predict(prep.transform(Xtest)); final=metrics(ytest,pred)
     test_table=pd.DataFrame([{"model":"Training-mean baseline",**baseline},{"model":chosen_name,**final}])
     raw_test=pd.read_csv(DATA/"test.csv"); err=np.abs(ytest.to_numpy()-pred)
     bands=pd.cut(raw_test.distance_km,[-np.inf,2,5,10,np.inf],labels=["0-2 km","2-5 km","5-10 km",">10 km"])
