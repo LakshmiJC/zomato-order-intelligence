@@ -1,0 +1,6 @@
+{
+  "threshold": 0.1,
+  "false_negative_cost_inr": 120,
+  "false_positive_cost_inr": 15,
+  "selected_model": "logistic_default"
+}

@@ -1,0 +1,2 @@
+run_id,model,data_version,cv_rmse_mean,cv_rmse_std,val_rmse,test_rmse,test_mae,test_r2,notes
+FINAL,Lasso,83e8a8214dfef4b10664dd2c40b250c91d5795d2bd99dcf767db41d364d0db8b,4.845976181550262,0.0,4.845976181550262,4.70088231613382,3.4674652612413333,0.8838496341679337,Selected on validation split; test used once for reporting.
