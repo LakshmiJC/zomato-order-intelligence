@@ -58,6 +58,15 @@ def main():
         scale=float((y==0).sum()/max(1,(y==1).sum()))
         candidates["xgboost_weighted"]=Pipeline([("pre",pre),("model",XGBClassifier(n_estimators=500,max_depth=4,learning_rate=.04,subsample=.85,colsample_bytree=.85,scale_pos_weight=scale,eval_metric="aucpr",random_state=SEED,n_jobs=-1))])
     except Exception as exc: print("XGBoost unavailable:",repr(exc))
+    # Explicit leakage demonstration only; never used for model selection or deployment.
+    leak_cols=["refund_issued","delivery_time_min"]
+    leak_x=X.copy()
+    for col in leak_cols:
+        leak_x[col]=train[col]
+    leak_pre=build_preprocessor(leak_x,True)
+    leak_pipe=Pipeline([("pre",leak_pre),("model",LogisticRegression(max_iter=3000,random_state=SEED))])
+    leak_prob=cross_val_predict(clone(leak_pipe),leak_x,y,cv=cv,method="predict_proba",n_jobs=1)[:,1]
+    leak_auc=float(roc_auc_score(y,leak_prob))
     cv_rows=[]; oof={}
     for name,model in candidates.items():
         try:
@@ -102,6 +111,7 @@ def main():
     "Positive class: cancelled=1. False negative cost is INR 120; false positive cost is INR 15.",
     f"Class counts train: {json.dumps({str(k):int(v) for k,v in counts.items()})}; test: {json.dumps({str(k):int(v) for k,v in pd.Series(yt).value_counts().sort_index().items()})}. Never-cancelled dummy test accuracy: {dummy_acc:.4f}. No-skill PR-AUC baseline (training positive prevalence): {no_skill:.4f}.",
     "Accuracy is misleading for a rare positive class because a majority predictor can score well while detecting no cancellations. ROC-AUC may look optimistic under imbalance; PR-AUC focuses on precision and recall for cancellations.",
+    f"Leakage demonstration OOF ROC-AUC with refund_issued and delivery_time_min: {leak_auc:.5f}. This inflated diagnostic is intentionally excluded from the operational model.",
     "## Leakage demonstration","The leakage demonstration is a separate diagnostic only: train a logistic regression with refund_issued and delivery_time_min to show the artificially inflated ROC-AUC, then exclude both from the operational model. They are unavailable at order time; refund_issued is derived from cancellation.",
     "## Five-fold stratified CV comparison (seed 42)","",table.round(4).to_markdown(index=False),"",
     "SMOTE and ADASYN are placed inside the imbalanced-learn pipeline, so they operate only on training folds. Validation and test folds are never oversampled.",
