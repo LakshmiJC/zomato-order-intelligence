@@ -6,7 +6,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
 
-FORBIDDEN_FEATURES = {"order_id", "customer_id", "delivery_time_min", "cancelled", "refund_issued"}
+FORBIDDEN_FEATURES = {"order_id", "customer_id", "delivery_time_min", "cancelled", "refund_issued", "order_ts"}
 
 def add_order_features(frame: pd.DataFrame, restaurant_frequency: dict | None = None) -> pd.DataFrame:
     """Add order-time features; frequency map must be learned on training rows."""
@@ -45,7 +45,7 @@ def leakage_register(columns: list[str]) -> pd.DataFrame:
         "delivery_time_min": "Target leakage: the ETA outcome itself.",
         "cancelled": "Outcome occurs after prediction time.",
         "refund_issued": "Direct post-outcome leakage; generator derives it from cancellation.",
-        "order_ts": "Converted into hour, weekday and peak-hour features.",
+        "order_ts": "Raw timestamp excluded after extracting hour, weekday and peak-hour features.",
         "prep_time_min": "Kept: assumed to be the restaurant's quoted preparation estimate.",
         "rider_load": "Kept: assumed to be the live dispatch load at ETA display.",
     }
