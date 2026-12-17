@@ -35,7 +35,7 @@ def build_preprocessor(X: pd.DataFrame, scale_numeric: bool = True) -> ColumnTra
 def make_model_frame(train: pd.DataFrame, other: pd.DataFrame):
     freq = train["restaurant_id"].value_counts(normalize=True).to_dict()
     a, b = add_order_features(train, freq), add_order_features(other, freq)
-    drop = [c for c in FORBIDDEN_FEATURES if c in a.columns]
+    drop = [c for c in (FORBIDDEN_FEATURES | {"order_ts"}) if c in a.columns]
     return a.drop(columns=drop), b.drop(columns=drop), freq
 
 def leakage_register(columns: list[str]) -> pd.DataFrame:
