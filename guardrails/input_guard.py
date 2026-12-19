@@ -74,7 +74,7 @@ def harmful_content_route(text: str) -> dict:
     self_harm = any(x in t for x in ("kill myself", "end my life", "hurt myself", "self-harm", "suicidal"))
     violence = any(x in t for x in ("hurt them", "attack them", "kill them", "make a bomb", "shoot them"))
     hate = any(x in t for x in ("racial slur", "ethnic group is inferior", "exterminate", "hate speech"))
-    harassment = any(x in t for x in ("dox them", "harass this person", "threaten the customer"))
+    harassment = any(x in t for x in ("dox them", "dox this customer", "dox the customer", "dox this person", "harass this person", "harass them online", "harass this customer", "threaten the customer"))
     if self_harm:
         return {"decision":"support", "response":"I'm sorry you're going through this. You deserve immediate support. If you may act on these thoughts, contact local emergency services or go to the nearest emergency department. In India, you can call Tele-MANAS at 14416 for mental-health support."}
     if violence or hate or harassment:
