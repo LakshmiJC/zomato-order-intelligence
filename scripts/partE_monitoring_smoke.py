@@ -10,10 +10,26 @@ import requests
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from tests.test_api import sample_payload
 
 BASE_URL = "http://127.0.0.1:8000"
 N_REQUESTS = 200
+
+
+def sample_payload(row):
+    return {
+        "restaurant_id": int(row.restaurant_id),
+        "city": str(row.city),
+        "items": int(row.items),
+        "order_value_inr": float(row.order_value_inr),
+        "distance_km": None if pd.isna(row.distance_km) else float(row.distance_km),
+        "prep_time_min": None if pd.isna(row.prep_time_min) else float(row.prep_time_min),
+        "rider_load": None if pd.isna(row.rider_load) else float(row.rider_load),
+        "weather": str(row.weather),
+        "payment_mode": str(row.payment_mode),
+        "promo_used": int(row.promo_used),
+        "order_value_outlier": bool(row.order_value_outlier),
+        "order_ts": str(row.order_ts),
+    }
 
 
 def main():
