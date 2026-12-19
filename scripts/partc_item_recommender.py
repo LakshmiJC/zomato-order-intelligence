@@ -153,15 +153,15 @@ def main():
         "Outputs: reports/partc_recommender_metrics.csv and reports/partc_top5_recommendations.csv.",
         "",
     ]
-    (REPORTS / "partc_item_recommender.md").write_text("\\n".join(lines), encoding="utf-8")
+    (REPORTS / "partc_item_recommender.md").write_text("\n".join(lines), encoding="utf-8")
 
     print(f"Ratings: {len(ratings)} | users: {ratings.user_id.nunique()} | restaurants: {ratings.restaurant_id.nunique()}")
     print(f"Training matrix: {n_users} x {n_items} | sparsity: {sparsity:.4%}")
-    print("\\nHeld-out RMSE:")
+    print("\nHeld-out RMSE:")
     print(metrics.to_string(index=False))
-    print("\\nTop-five recommendations:")
+    print("\nTop-five recommendations:")
     print(recommendations.to_string(index=False))
-    print("\\nCreated item-based recommendation outputs successfully.")
+    print("\nCreated item-based recommendation outputs successfully.")
 
 
 if __name__ == "__main__":
