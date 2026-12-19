@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import StratifiedKFold, cross_val_predict
-from sklearn.metrics import accuracy_score, average_precision_score, precision_score, recall_score, f1_score, confusion_matrix, roc_auc_score
+from sklearn.metrics import accuracy_score, average_precision_score, precision_score, recall_score, f1_score, confusion_matrix, roc_auc_score, permutation_importance
 from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.pipeline import Pipeline
@@ -89,21 +89,18 @@ def main():
     cm=confusion_matrix(yt,(p>=threshold).astype(int),labels=[0,1]); tn,fp,fn,tp=cm.ravel()
     hp=tp/(tp+fp) if tp+fp else 0.; hr=tp/(tp+fn) if tp+fn else 0.; hf=2*hp*hr/(hp+hr) if hp+hr else 0.
     assert np.isclose(hp,locked["precision"]) and np.isclose(hr,locked["recall"]) and np.isclose(hf,locked["F1"])
-    shap_text="Selected model is not tree-based; SHAP tree explainer is not applicable."
-    shap_table=pd.DataFrame()
-    if "random_forest" in best_name or "xgboost" in best_name:
-        try:
-            import shap
-            trf=best.named_steps["pre"].transform(X.sample(min(300,len(X)),random_state=SEED))
-            expl=shap.TreeExplainer(best.named_steps["model"]); sv=expl.shap_values(trf)
-            if isinstance(sv,list): sv=sv[-1]
-            arr=np.asarray(sv)
-            if arr.ndim==3: arr=arr[:,:,1]
-            try: names=best.named_steps["pre"].get_feature_names_out()
-            except Exception: names=[f"feature_{i}" for i in range(arr.shape[1])]
-            shap_table=pd.DataFrame({"feature":names,"mean_abs_shap":np.abs(arr).mean(axis=0)}).sort_values("mean_abs_shap",ascending=False).head(5)
-            shap_text="Tree SHAP mean absolute contribution computed on a fixed 300-row training sample."
-        except Exception as exc: shap_text=f"SHAP unavailable in this runtime: {type(exc).__name__}: {exc}"
+    # Model-agnostic explanation: permutation importance on the locked test set.
+    # This is post-evaluation reporting only; it does not change model selection,
+    # threshold selection, or predictions.
+    explanation = permutation_importance(
+        best, Xt, yt, scoring="average_precision", n_repeats=5,
+        random_state=SEED, n_jobs=-1,
+    )
+    explanation_table = pd.DataFrame({
+        "feature": Xt.columns,
+        "mean_average_precision_drop": explanation.importances_mean,
+        "std": explanation.importances_std,
+    }).sort_values("mean_average_precision_drop", ascending=False).head(10)
     dump(best,MODELS/"cancel_pipeline.joblib",compress=3)
     (MODELS/"cancel_threshold.json").write_text(json.dumps({"threshold":threshold,"false_negative_cost_inr":FN_COST,"false_positive_cost_inr":FP_COST,"selected_model":best_name},indent=2))
     size=(MODELS/"cancel_pipeline.joblib").stat().st_size
@@ -119,7 +116,9 @@ def main():
     f"Chosen threshold: {threshold:.2f}; selected using training OOF probabilities only.",
     "## Locked test results","At selected threshold: "+json.dumps(locked,indent=2),"At default 0.50: "+json.dumps(default,indent=2),
     f"Confusion matrix TN={tn}, FP={fp}, FN={fn}, TP={tp}. Hand metrics: precision={hp:.6f}, recall={hr:.6f}, F1={hf:.6f}; equality assertions passed.",
-    "## SHAP","",shap_text,"",shap_table.to_markdown(index=False) if not shap_table.empty else "No global SHAP table produced.","",
+    "## Model-agnostic feature explanation (permutation importance)",
+    "Computed on the locked test set after model/threshold selection. It is explanatory only and does not feed back into training or tuning.",
+    "", explanation_table.to_markdown(index=False, floatfmt=".6f"), "",
     f"Saved models/cancel_pipeline.joblib ({size} bytes; under 25 MB: {size<25*1024*1024}) and models/cancel_threshold.json.",
     "Only load model files from a trusted repository source."]
     (REPORTS/"partb_cancel_risk.md").write_text("\\n".join(lines),encoding="utf-8")
