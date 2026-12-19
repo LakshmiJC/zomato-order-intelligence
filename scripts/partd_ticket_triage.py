@@ -200,7 +200,7 @@ def main() -> None:
         report = classification_report(
             y_true, y_pred, labels=CATEGORIES, output_dict=True, zero_division=0
         )
-        cm = confusion_matrix(y_true, y_pred, labels=CATEGORIES + ["__INVALID__"])
+        cm = confusion_matrix(y_true, y_pred, labels=CATEGORIES)
         metric_rows.append({
             "prompt": prompt_name,
             "accuracy": accuracy,
@@ -222,8 +222,8 @@ def main() -> None:
                 "raw_output": raw_outputs[i],
                 "invalid_output": invalid_flags[i],
             })
-        pd.DataFrame(cm, index=CATEGORIES + ["__INVALID__"],
-                     columns=CATEGORIES + ["__INVALID__"]).to_csv(
+        pd.DataFrame(cm, index=CATEGORIES,
+                     columns=CATEGORIES).to_csv(
             REPORT_DIR / f"partd_triage_{prompt_name}_confusion_matrix.csv",
             index_label="actual\predicted",
         )
@@ -266,7 +266,7 @@ def main() -> None:
         "",
         "## Confusion matrices",
         "",
-        "CSV files contain the 6-class confusion matrices plus an __INVALID__ output column/row.",
+        "CSV files contain the required 6x6 confusion matrices. Invalid outputs are counted separately in invalid_output_rate.",
         "",
         "## Data separation checks",
         "",
