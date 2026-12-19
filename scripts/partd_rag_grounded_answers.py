@@ -111,7 +111,8 @@ def main():
             fused[idx] = fused.get(idx, 0.0) + 1.0 / (60 + rank)
         hybrid_order = sorted(fused, key=lambda idx: -fused[idx])
         candidates = hybrid_order[:10]
-        expanded_q = expand_query_for_policy_retrieval(q)\n        pairs = [(expanded_q, indexed_texts[i]) for i in candidates]
+        expanded_q = expand_query_for_policy_retrieval(q)
+        pairs = [(expanded_q, indexed_texts[i]) for i in candidates]
         cross_scores = np.asarray(cross.predict(pairs), dtype=float)
         best_idx = candidates[int(np.argmax(cross_scores))]
         top_dense_score = max(dense_scores)
