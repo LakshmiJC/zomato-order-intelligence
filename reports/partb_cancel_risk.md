@@ -1,11 +1,26 @@
-# Part B — Stage 2: cancellation-risk classification\n\nPositive class: cancelled=1. False negative cost is INR 120; false positive cost is INR 15.\nClass counts train: {"0": 8941, "1": 627}; test: {"0": 2235, "1": 157}. Never-cancelled dummy test accuracy: 0.9344. No-skill PR-AUC baseline (training positive prevalence): 0.0655.\nAccuracy is misleading for a rare positive class because a majority predictor can score well while detecting no cancellations. ROC-AUC may look optimistic under imbalance; PR-AUC focuses on precision and recall for cancellations.\nLeakage demonstration OOF ROC-AUC with refund_issued and delivery_time_min: 0.99783. This inflated diagnostic is intentionally excluded from the operational model.\n## Leakage demonstration\nThe leakage demonstration is a separate diagnostic only: train a logistic regression with refund_issued and delivery_time_min to show the artificially inflated ROC-AUC, then exclude both from the operational model. They are unavailable at order time; refund_issued is derived from cancellation.\n## Five-fold stratified CV comparison (seed 42)\n\n| approach               |   PR_AUC_mean |   PR_AUC_std |   OOF_PR_AUC |
+# Part B — Stage 2: cancellation-risk classification
+
+Positive class: cancelled=1. False negative cost is INR 120; false positive cost is INR 15.
+Class counts train: {"0": 8941, "1": 627}; test: {"0": 2235, "1": 157}. Never-cancelled dummy test accuracy: 0.9344. No-skill PR-AUC baseline (training positive prevalence): 0.0655.
+Accuracy is misleading for a rare positive class because a majority predictor can score well while detecting no cancellations. ROC-AUC may look optimistic under imbalance; PR-AUC focuses on precision and recall for cancellations.
+Leakage demonstration OOF ROC-AUC with refund_issued and delivery_time_min: 0.99783. This inflated diagnostic is intentionally excluded from the operational model.
+## Leakage demonstration
+The leakage demonstration is a separate diagnostic only: train a logistic regression with refund_issued and delivery_time_min to show the artificially inflated ROC-AUC, then exclude both from the operational model. They are unavailable at order time; refund_issued is derived from cancellation.
+## Five-fold stratified CV comparison (seed 42)
+
+| approach               |   PR_AUC_mean |   PR_AUC_std |   OOF_PR_AUC |
 |:-----------------------|--------------:|-------------:|-------------:|
 | logistic_default       |        0.3602 |       0.0214 |       0.3538 |
 | logistic_balanced      |        0.356  |       0.0189 |       0.3501 |
 | logistic_smote         |        0.3512 |       0.0176 |       0.346  |
 | logistic_adasyn        |        0.3487 |       0.018  |       0.3432 |
 | random_forest_balanced |        0.3117 |       0.0212 |       0.3076 |
-| xgboost_weighted       |        0.2874 |       0.0207 |       0.2811 |\n\nSMOTE and ADASYN are placed inside the imbalanced-learn pipeline, so they operate only on training folds. Validation and test folds are never oversampled.\n## Cost threshold sweep from out-of-fold training probabilities\n\n|   threshold |   cost_INR_per_1000 |   precision |     recall |         F1 |
+| xgboost_weighted       |        0.2874 |       0.0207 |       0.2811 |
+
+SMOTE and ADASYN are placed inside the imbalanced-learn pipeline, so they operate only on training folds. Validation and test folds are never oversampled.
+## Cost threshold sweep from out-of-fold training probabilities
+
+|   threshold |   cost_INR_per_1000 |   precision |     recall |         F1 |
 |------------:|--------------------:|------------:|-----------:|-----------:|
 |        0.05 |             5802.15 |    0.156986 | 0.797448   | 0.262329   |
 |        0.06 |             5413.36 |    0.174102 | 0.76555    | 0.283688   |
@@ -97,7 +112,11 @@
 |        0.92 |             7838.63 |    1        | 0.00318979 | 0.0063593  |
 |        0.93 |             7851.17 |    1        | 0.0015949  | 0.00318471 |
 |        0.94 |             7851.17 |    1        | 0.0015949  | 0.00318471 |
-|        0.95 |             7851.17 |    1        | 0.0015949  | 0.00318471 |\n\nChosen threshold: 0.10; selected using training OOF probabilities only.\n## Locked test results\nAt selected threshold: {
+|        0.95 |             7851.17 |    1        | 0.0015949  | 0.00318471 |
+
+Chosen threshold: 0.10; selected using training OOF probabilities only.
+## Locked test results
+At selected threshold: {
   "precision": 0.25061425061425063,
   "recall": 0.6496815286624203,
   "F1": 0.3617021276595745,
@@ -105,7 +124,8 @@
   "ROC_AUC": 0.8345231479502415,
   "accuracy": 0.8494983277591973,
   "cost_INR_per_1000": 4671.822742474917
-}\nAt default 0.50: {
+}
+At default 0.50: {
   "precision": 0.696969696969697,
   "recall": 0.1464968152866242,
   "F1": 0.24210526315789474,
@@ -113,4 +133,23 @@
   "ROC_AUC": 0.8345231479502415,
   "accuracy": 0.939799331103679,
   "cost_INR_per_1000": 6785.117056856187
-}\nConfusion matrix TN=1930, FP=305, FN=55, TP=102. Hand metrics: precision=0.250614, recall=0.649682, F1=0.361702; equality assertions passed.\n## SHAP\n\nSelected model is not tree-based; SHAP tree explainer is not applicable.\n\nNo global SHAP table produced.\n\nSaved models/cancel_pipeline.joblib (2695 bytes; under 25 MB: True) and models/cancel_threshold.json.\nOnly load model files from a trusted repository source.
+}
+Confusion matrix TN=1930, FP=305, FN=55, TP=102. Hand metrics: precision=0.250614, recall=0.649682, F1=0.361702; equality assertions passed.
+## Model-agnostic feature explanation (permutation importance)
+Computed on the locked test set after model/threshold selection. It is explanatory only and does not feed back into training or tuning.
+
+| feature         |   mean_average_precision_drop |      std |
+|:----------------|------------------------------:|---------:|
+| distance_km     |                      0.179997 | 0.015814 |
+| rider_load      |                      0.111054 | 0.013643 |
+| payment_mode    |                      0.101608 | 0.015897 |
+| weather         |                      0.090827 | 0.013603 |
+| order_hour      |                      0.056242 | 0.009480 |
+| promo_used      |                      0.045246 | 0.009339 |
+| hour_cos        |                      0.035517 | 0.012382 |
+| city            |                      0.004981 | 0.001383 |
+| order_value_inr |                      0.003785 | 0.002955 |
+| items           |                      0.002343 | 0.005734 |
+
+Saved models/cancel_pipeline.joblib (2695 bytes; under 25 MB: True) and models/cancel_threshold.json.
+Only load model files from a trusted repository source.
