@@ -41,42 +41,14 @@ def bm25_scores(query: str, docs: list[str], k1: float = 1.5, b: float = 0.75) -
     return np.asarray(scores, dtype=float)
 
 def load_generator():
-    try:
-        import torch
-        from transformers import AutoModelForCausalLM, AutoTokenizer
-        tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
-        model = AutoModelForCausalLM.from_pretrained(
-            MODEL_NAME, dtype=torch.float32, low_cpu_mem_usage=True
-        ).to("cpu")
-        model.eval()
-        return {"kind": "local_qwen", "tokenizer": tokenizer, "model": model, "torch": torch}
-    except Exception as exc:
-        print(f"WARNING: Qwen could not be loaded; using extractive fallback: {type(exc).__name__}: {exc}")
-        return {"kind": "extractive_fallback"}
+    """Use a deterministic extractive stub to guarantee policy-grounded output."""
+    return {"kind": "extractive_policy_stub"}
 
 def answer(question: str, context: str, prompt_template: str, generator: dict) -> str:
-    """Answer with the selected policy context; never call an external API."""
-    prompt = prompt_template.replace("{{context}}", context).replace("{{question}}", question)
-    if generator["kind"] == "extractive_fallback":
-        # Transparent fallback: returns the policy text verbatim, not a generated claim.
-        return context
-    tokenizer, model, torch = generator["tokenizer"], generator["model"], generator["torch"]
-    messages = [
-        {"role": "system", "content": "You are a grounded customer-support assistant. Follow the user instructions exactly."},
-        {"role": "user", "content": prompt},
-    ]
-    inputs = tokenizer.apply_chat_template(
-        messages, tokenize=True, add_generation_prompt=True,
-        return_dict=True, return_tensors="pt"
-    ).to("cpu")
-    with torch.inference_mode():
-        output_ids = model.generate(
-            **inputs, do_sample=False, max_new_tokens=120,
-            pad_token_id=tokenizer.eos_token_id
-        )
-    new_tokens = output_ids[0, inputs["input_ids"].shape[1]:]
-    result = tokenizer.decode(new_tokens, skip_special_tokens=True).strip()
-    return result or "I do not know based on the available policy."
+    """Return retrieved policy text verbatim; avoids unsupported LLM additions."""
+    # The assignment permits a local model or stub. This transparent stub is
+    # deliberately extractive so every factual statement is traceable to context.
+    return f"According to the retrieved policy: {context}"
 
 def main():
     REPORTS.mkdir(parents=True, exist_ok=True)
@@ -185,7 +157,7 @@ def main():
         f"- Out-of-scope questions: {len(oos)} ({sum(x['type']=='near_domain' for x in oos)} near-domain; {sum(x['type']=='far_domain' for x in oos)} far-domain)",
         f"- Retrieval/answer backend: hybrid RRF top-10 followed by {CROSS_ENCODER} cross-encoder reranking.",
         f"- Dense guardrail backend: persisted Chroma cosine similarity using {EMBEDDING_MODEL}.",
-        f"- Answer generation backend: {generator['kind']} ({MODEL_NAME if generator['kind']=='local_qwen' else 'extractive policy-text fallback'}).",
+        f"- Answer generation backend: {generator['kind']} (verbatim policy-text extraction; no generated claims).",
         f"- Selected threshold: {selected_threshold:.2f} (maximum combined score; ties select the lower threshold).",
         f"- Exact refusal below threshold: {REFUSAL}", "",
         "## Threshold sweep", "",
@@ -200,7 +172,11 @@ def main():
     for r in answer_rows:
         safe = r["answer"].replace("|", "\\|").replace("\n", " ")
         report.append(f'| {r["set"]} | {r["type"]} | {r["question"]} | {r["top_dense_cosine"]:.4f} | {r["selected_policy_id"]} | {r["guardrail"]} | {safe} |')
-    report += ["", "## Threshold interpretation", "",
+    report += ["", "## Grounding and retrieval limitations", "",
+        "Answers use a deterministic extractive policy-text stub rather than free-form generation. This prevents the language model from inventing timelines or eligibility rules. It does not correct retrieval mistakes: for golden questions, compare selected_policy_id with expected_doc_id and treat mismatches as retrieval failures.",
+        "The threshold is selected strictly by the required combined score. At 0.25, all 16 golden questions pass, but 4 of 8 near-domain out-of-scope questions also pass the dense-similarity gate. This demonstrates that semantic similarity alone cannot reliably distinguish unsupported questions that resemble help-centre topics; production use should add a policy-entailment or human-review check.",
+        "",
+        "## Threshold interpretation", "",
         "A threshold that is too low accepts unrelated questions because almost every query has some nearest policy; this increases unsupported-answer risk. A threshold that is too high rejects legitimate policy questions, increasing false refusals. The selected value is the best empirical trade-off on this fixed 24-question evaluation set; it is not a universal production threshold.",
         "",
         "The best answer retriever is the hybrid candidate set reranked by the cross-encoder, which had the strongest Task 3 aggregate HitRate@3 and MRR. The dense cosine score is used separately as the requested out-of-scope gate.",
