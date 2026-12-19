@@ -121,6 +121,6 @@ def main():
     "", explanation_table.to_markdown(index=False, floatfmt=".6f"), "",
     f"Saved models/cancel_pipeline.joblib ({size} bytes; under 25 MB: {size<25*1024*1024}) and models/cancel_threshold.json.",
     "Only load model files from a trusted repository source."]
-    (REPORTS/"partb_cancel_risk.md").write_text("\\n".join(lines),encoding="utf-8")
+    (REPORTS/"partb_cancel_risk.md").write_text("\n".join(lines),encoding="utf-8")
     print("Cancellation Stage 2 complete:",best_name,"threshold",threshold,"test metrics",locked)
 if __name__=="__main__": main()
