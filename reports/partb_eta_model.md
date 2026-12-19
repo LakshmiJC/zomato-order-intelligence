@@ -33,7 +33,7 @@ order_ts is transformed to hour, weekday and peak-hour features. prep_time_min i
 | ElasticNet       | 4.8463 | 3.5417 | 0.877  |
 | Ridge            | 4.8469 | 3.5438 | 0.877  |
 | LinearRegression | 4.847  | 3.5439 | 0.8769 |
-| XGBoost          | 4.9837 | 3.6789 | 0.8699 |
+| XGBoost          | 4.9903 | 3.6756 | 0.8696 |
 | RandomForest     | 5.262  | 3.8768 | 0.855  |
 | KNN_k11          | 7.5329 | 5.7645 | 0.7028 |
 
@@ -65,7 +65,7 @@ order_ts is transformed to hour, weekday and peak-hour features. prep_time_min i
 | Lasso      | {"alpha": 0.01291549665014884}                   |   4.79603 | 4                   |
 | ElasticNet | {"alpha": 0.003593813663804626, "l1_ratio": 0.8} |   4.79804 | n/a                 |
 
-Random-forest OOB R²: 0.8637. XGBoost best iteration: 282.
+Random-forest OOB R²: 0.8637. XGBoost best iteration: 255.
 ## Final test results
 
 | model                  |    RMSE |     MAE |      R2 |

@@ -2,8 +2,10 @@
 |:-----------------------|--------------:|-------------:|-------------:|
 | logistic_default       |        0.3602 |       0.0214 |       0.3538 |
 | logistic_balanced      |        0.356  |       0.0189 |       0.3501 |
+| logistic_smote         |        0.3512 |       0.0176 |       0.346  |
+| logistic_adasyn        |        0.3487 |       0.018  |       0.3432 |
 | random_forest_balanced |        0.3117 |       0.0212 |       0.3076 |
-| xgboost_weighted       |        0.2798 |       0.0284 |       0.2713 |\n\nSMOTE and ADASYN are placed inside the imbalanced-learn pipeline, so they operate only on training folds. Validation and test folds are never oversampled.\n## Cost threshold sweep from out-of-fold training probabilities\n\n|   threshold |   cost_INR_per_1000 |   precision |     recall |         F1 |
+| xgboost_weighted       |        0.2874 |       0.0207 |       0.2811 |\n\nSMOTE and ADASYN are placed inside the imbalanced-learn pipeline, so they operate only on training folds. Validation and test folds are never oversampled.\n## Cost threshold sweep from out-of-fold training probabilities\n\n|   threshold |   cost_INR_per_1000 |   precision |     recall |         F1 |
 |------------:|--------------------:|------------:|-----------:|-----------:|
 |        0.05 |             5802.15 |    0.156986 | 0.797448   | 0.262329   |
 |        0.06 |             5413.36 |    0.174102 | 0.76555    | 0.283688   |
