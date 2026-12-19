@@ -1,8 +1,8 @@
 # Zomato Order Intelligence Platform
 
-**Status: initial project workspace — not yet submission-ready.**
+**Status: Parts A–C implemented; Parts D–E and final end-to-end verification remain.**
 
-This is an original implementation workspace for the capstone brief:
+This repository contains the implementation for the capstone brief:
 Delivery-Time, Cancellation-Risk and Support-Assistant System.
 
 ## Required submission rules
