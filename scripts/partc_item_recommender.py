@@ -81,8 +81,12 @@ def main():
     baseline_rmse = float(np.sqrt(mean_squared_error(test["rating"], baseline_predictions)))
     item_rmse = float(np.sqrt(mean_squared_error(test["rating"], item_predictions)))
 
-    # Candidate lists exclude all restaurants the user rated in the complete
-    # interaction table, including held-out ratings (known interactions).
+    # Refit on ALL available ratings for final recommendation generation.
+    # The held-out test set is used for evaluation above, not for model selection.
+    full_user_means, full_global_mean, full_matrix, full_centred, full_similarities = build_model(ratings)
+
+    # Candidate lists exclude every restaurant the user rated in the complete
+    # interaction table. The full-data model is used only after evaluation.
     all_rated = ratings.groupby("user_id")["restaurant_id"].apply(set).to_dict()
     all_restaurants = sorted(ratings["restaurant_id"].unique())
     rec_rows = []
@@ -90,8 +94,8 @@ def main():
         rated_set = all_rated.get(user_id, set())
         candidates = [r for r in all_restaurants if r not in rated_set]
         scored = [
-            (r, predict_item_based(user_id, r, user_means, global_mean,
-                                   matrix, centred, similarities))
+            (r, predict_item_based(user_id, r, full_user_means, full_global_mean,
+                                   full_matrix, full_centred, full_similarities))
             for r in candidates
         ]
         scored.sort(key=lambda pair: (-pair[1], pair[0]))
