@@ -161,7 +161,7 @@ def predict_eta(payload: OrderRequest):
         frame = _features(payload)[ETA_FEATURES]
         prediction = float(app.state.eta_model.predict(frame)[0])
         _record("eta", started)
-        return {"predicted_delivery_time_min": round(max(0.0, prediction), 3), "unit": "minutes"}
+        return {"predicted_delivery_time_min": max(0.0, prediction), "unit": "minutes"}
     except HTTPException:
         _record("eta", started, error=True)
         raise
@@ -179,7 +179,7 @@ def predict_cancellation(payload: OrderRequest):
         flagged = probability >= app.state.cancel_threshold
         _record("cancellation", started, cancelled=flagged)
         return {
-            "cancellation_probability": round(probability, 6),
+            "cancellation_probability": probability,
             "threshold": app.state.cancel_threshold,
             "high_risk": bool(flagged),
             "message": "Review this order for possible cancellation risk." if flagged else "No high cancellation risk flag.",
