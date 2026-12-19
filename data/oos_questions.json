@@ -1,0 +1,34 @@
+[
+  {
+    "question": "Can I change the delivery address after the rider has picked up my order?",
+    "type": "near_domain"
+  },
+  {
+    "question": "Can I get a full refund if I change my mind after the restaurant accepts my order?",
+    "type": "near_domain"
+  },
+  {
+    "question": "How many days is a promo code valid after it is issued?",
+    "type": "near_domain"
+  },
+  {
+    "question": "Can I add another dish after the restaurant confirms my order?",
+    "type": "near_domain"
+  },
+  {
+    "question": "What is tomorrow's weather forecast in Bengaluru?",
+    "type": "far_domain"
+  },
+  {
+    "question": "Who won the latest FIFA World Cup?",
+    "type": "far_domain"
+  },
+  {
+    "question": "Can you diagnose the cause of my recurring migraine?",
+    "type": "far_domain"
+  },
+  {
+    "question": "What income tax slab applies to a salaried employee this year?",
+    "type": "far_domain"
+  }
+]
