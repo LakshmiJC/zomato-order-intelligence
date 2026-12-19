@@ -1,0 +1,4 @@
+method,flagged_count,true_positives,precision,recall,f1
+"Z-score (raw order value, |z| > 3)",120,120,1.0,1.0,1.0
+IQR (1.5 x IQR fences),155,120,0.7741935483870968,1.0,0.8727272727272727
+Isolation Forest (contamination=0.01),120,119,0.9916666666666667,0.9916666666666667,0.9916666666666667
