@@ -225,7 +225,7 @@ def main() -> None:
         pd.DataFrame(cm, index=CATEGORIES,
                      columns=CATEGORIES).to_csv(
             REPORT_DIR / f"partd_triage_{prompt_name}_confusion_matrix.csv",
-            index_label="actual\predicted",
+            index_label="actual/predicted",
         )
         print(f"{prompt_name}: accuracy={accuracy:.4f}, invalid rate={invalid_rate:.4f}")
 
