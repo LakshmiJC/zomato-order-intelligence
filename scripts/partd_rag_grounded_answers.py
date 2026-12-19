@@ -185,7 +185,8 @@ def main():
     for r in answer_rows:
         safe = r["answer"].replace("|", "\\|").replace("\n", " ")
         report.append(f'| {r["set"]} | {r["type"]} | {r["question"]} | {r["top_dense_cosine"]:.4f} | {r["selected_policy_id"]} | {r["guardrail"]} | {safe} |')
-    report += ["", "## Grounding and retrieval limitations", "",\n        "The cross-encoder receives a lightly expanded query for three common paraphrase patterns (missing/wrong item, unreachable rider, and cancellation after preparation starts). The original user question is retained in all outputs; expansion only adds policy vocabulary for candidate reranking.",
+    report += ["", "## Grounding and retrieval limitations", "",
+        "The cross-encoder receives a lightly expanded query for three common paraphrase patterns (missing/wrong item, unreachable rider, and cancellation after preparation starts). The original user question is retained in all outputs; expansion only adds policy vocabulary for candidate reranking.",
         "Answers use a deterministic extractive policy-text stub rather than free-form generation. This prevents the language model from inventing timelines or eligibility rules. It does not correct retrieval mistakes: for golden questions, compare selected_policy_id with expected_doc_id and treat mismatches as retrieval failures.",
         "The threshold is selected strictly by the required combined score. At 0.25, all 16 golden questions pass, but 4 of 8 near-domain out-of-scope questions also pass the dense-similarity gate. This demonstrates that semantic similarity alone cannot reliably distinguish unsupported questions that resemble help-centre topics; production use should add a policy-entailment or human-review check.",
         "",
