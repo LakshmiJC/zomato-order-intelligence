@@ -1,0 +1,201 @@
+prompt,ticket_id,text,actual_category,predicted_category,raw_output,invalid_output
+zero_shot,111,the food was cold and stale please help,food_quality,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,420,my order is very late order placed yesterday,delivery_delay,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,566,cannot log in to my account,account,account,"{""category"": ""account""}",False
+zero_shot,78,OTP not coming to my number,account,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,182,OTP not coming to my number,account,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,285,OTP not coming to my number urgent,account,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,11,pizza was soggy and undercooked please help,food_quality,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,470,an item is missing from my bag order placed yesterday,wrong_item,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,79,the food was cold and stale please help,food_quality,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,350,charged two times for one order order placed yesterday,payment_failure,payment_failure,"{""category"": ""payment_failure""}",False
+zero_shot,56,my order has someone else's food this is the third time,wrong_item,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,119,biryani tasted bad and smelled off this is the third time,food_quality,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,110,money was deducted but order failed urgent,payment_failure,payment_failure,"{""category"": ""payment_failure""}",False
+zero_shot,589,update my saved address this is the third time,account,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,370,refund not received yet,refund,payment_failure,"{""category"": ""payment_failure""}",False
+zero_shot,235,charged two times for one order urgent,payment_failure,payment_failure,"{""category"": ""payment_failure""}",False
+zero_shot,31,still waiting for my order since long please help,delivery_delay,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,213,pizza was soggy and undercooked very disappointed,food_quality,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,185,how do I get a refund for cancelled order,refund,refund,"{""category"": ""refund""}",False
+zero_shot,87,the food was cold and stale,food_quality,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,3,change my phone number urgent,account,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,588,OTP not coming to my number urgent,account,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,536,an item is missing from my bag this is the third time,wrong_item,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,597,very oily and poor quality food please help,food_quality,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,369,I want my money back order placed yesterday,refund,refund,"{""category"": ""refund""}",False
+zero_shot,540,charged two times for one order urgent,payment_failure,payment_failure,"{""category"": ""payment_failure""}",False
+zero_shot,73,an item is missing from my bag,wrong_item,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,136,change my phone number urgent,account,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,557,charged two times for one order this is the third time,payment_failure,payment_failure,"{""category"": ""payment_failure""}",False
+zero_shot,438,received a different dish order placed yesterday,wrong_item,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,596,still waiting for my order since long this is the third time,delivery_delay,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,164,food arrived after an hour very disappointed,delivery_delay,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,83,charged two times for one order order placed yesterday,payment_failure,payment_failure,"{""category"": ""payment_failure""}",False
+zero_shot,258,money was deducted but order failed urgent,payment_failure,payment_failure,"{""category"": ""payment_failure""}",False
+zero_shot,193,wallet balance deducted without order urgent,payment_failure,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,454,payment failed twice on UPI,payment_failure,payment_failure,"{""category"": ""payment_failure""}",False
+zero_shot,133,card declined but amount debited order placed yesterday,payment_failure,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,516,need reimbursement for the order very disappointed,refund,refund,"{""category"": ""refund""}",False
+zero_shot,442,very oily and poor quality food urgent,food_quality,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,276,need reimbursement for the order urgent,refund,refund,"{""category"": ""refund""}",False
+zero_shot,365,food arrived after an hour please help,delivery_delay,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,30,card declined but amount debited,payment_failure,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,507,biryani tasted bad and smelled off,food_quality,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,571,my order is very late urgent,delivery_delay,delivery_delay,"{""category"": ""delivery_delay""}",False
+zero_shot,25,want to delete my account urgent,account,account,"{""category"": ""account""}",False
+zero_shot,183,biryani tasted bad and smelled off this is the third time,food_quality,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,474,half of the items are missing,wrong_item,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,105,my order has someone else's food,wrong_item,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,64,my order is very late,delivery_delay,delivery_delay,"{""category"": ""delivery_delay""}",False
+zero_shot,491,food arrived after an hour urgent,delivery_delay,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,246,rider has not reached yet very disappointed,delivery_delay,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,249,how do I get a refund for cancelled order order placed yesterday,refund,refund,"{""category"": ""refund""}",False
+zero_shot,102,charged two times for one order this is the third time,payment_failure,payment_failure,"{""category"": ""payment_failure""}",False
+zero_shot,556,pizza was soggy and undercooked urgent,food_quality,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,592,my order is very late urgent,delivery_delay,delivery_delay,"{""category"": ""delivery_delay""}",False
+zero_shot,357,change my phone number order placed yesterday,account,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,210,received a different dish urgent,wrong_item,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,166,please refund the amount for this order please help,refund,refund,"{""category"": ""refund""}",False
+zero_shot,138,pizza was soggy and undercooked please help,food_quality,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,196,update my saved address this is the third time,account,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,77,the food was cold and stale order placed yesterday,food_quality,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,177,how do I get a refund for cancelled order please help,refund,refund,"{""category"": ""refund""}",False
+zero_shot,330,charged two times for one order please help,payment_failure,payment_failure,"{""category"": ""payment_failure""}",False
+zero_shot,537,wallet balance deducted without order order placed yesterday,payment_failure,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,549,need reimbursement for the order please help,refund,refund,"{""category"": ""refund""}",False
+zero_shot,71,OTP not coming to my number urgent,account,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,562,I want my money back this is the third time,refund,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,590,card declined but amount debited urgent,payment_failure,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,82,the food was cold and stale very disappointed,food_quality,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,317,refund not received yet order placed yesterday,refund,payment_failure,"{""category"": ""payment_failure""}",False
+zero_shot,305,very oily and poor quality food,food_quality,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,7,my order has someone else's food very disappointed,wrong_item,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,424,refund not received yet please help,refund,payment_failure,"{""category"": ""payment_failure""}",False
+zero_shot,375,how do I get a refund for cancelled order urgent,refund,refund,"{""category"": ""refund""}",False
+zero_shot,430,still waiting for my order since long very disappointed,delivery_delay,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,538,the food was cold and stale very disappointed,food_quality,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,313,refund not received yet order placed yesterday,refund,payment_failure,"{""category"": ""payment_failure""}",False
+zero_shot,239,charged two times for one order please help,payment_failure,payment_failure,"{""category"": ""payment_failure""}",False
+zero_shot,560,my order has someone else's food please help,wrong_item,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,433,food arrived after an hour order placed yesterday,delivery_delay,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,287,OTP not coming to my number please help,account,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,427,half of the items are missing,wrong_item,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,599,rider has not reached yet order placed yesterday,delivery_delay,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,362,how do I get a refund for cancelled order very disappointed,refund,refund,"{""category"": ""refund""}",False
+zero_shot,74,payment failed twice on UPI this is the third time,payment_failure,payment_failure,"{""category"": ""payment_failure""}",False
+zero_shot,40,OTP not coming to my number this is the third time,account,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,156,pizza was soggy and undercooked this is the third time,food_quality,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,219,my order is very late,delivery_delay,delivery_delay,"{""category"": ""delivery_delay""}",False
+zero_shot,371,my order has someone else's food please help,wrong_item,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,211,charged two times for one order,payment_failure,payment_failure,"{""category"": ""payment_failure""}",False
+zero_shot,236,pizza was soggy and undercooked order placed yesterday,food_quality,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,547,half of the items are missing urgent,wrong_item,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,61,an item is missing from my bag this is the third time,wrong_item,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,301,the food was cold and stale,food_quality,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,260,my order is very late order placed yesterday,delivery_delay,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,281,my order is very late urgent,delivery_delay,delivery_delay,"{""category"": ""delivery_delay""}",False
+zero_shot,229,the food was cold and stale urgent,food_quality,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,12,refund not received yet order placed yesterday,refund,payment_failure,"{""category"": ""payment_failure""}",False
+zero_shot,413,an item is missing from my bag this is the third time,wrong_item,wrong_item,"{""category"": ""wrong_item""}",False
+zero_shot,84,the food was cold and stale please help,food_quality,wrong_item,"{""category"": ""wrong_item""}",False
+few_shot,111,the food was cold and stale please help,food_quality,food_quality,"{""category"":""food_quality""}",False
+few_shot,420,my order is very late order placed yesterday,delivery_delay,delivery_delay,"{""category"":""delivery_delay""}",False
+few_shot,566,cannot log in to my account,account,account,"{""category"":""account""}",False
+few_shot,78,OTP not coming to my number,account,payment_failure,"{""category"":""payment_failure""}",False
+few_shot,182,OTP not coming to my number,account,payment_failure,"{""category"":""payment_failure""}",False
+few_shot,285,OTP not coming to my number urgent,account,payment_failure,"{""category"":""payment_failure""}",False
+few_shot,11,pizza was soggy and undercooked please help,food_quality,food_quality,"{""category"":""food_quality""}",False
+few_shot,470,an item is missing from my bag order placed yesterday,wrong_item,wrong_item,"{""category"":""wrong_item""}",False
+few_shot,79,the food was cold and stale please help,food_quality,food_quality,"{""category"":""food_quality""}",False
+few_shot,350,charged two times for one order order placed yesterday,payment_failure,payment_failure,"{""category"":""payment_failure""}",False
+few_shot,56,my order has someone else's food this is the third time,wrong_item,wrong_item,"{""category"":""wrong_item""}",False
+few_shot,119,biryani tasted bad and smelled off this is the third time,food_quality,food_quality,"{""category"":""food_quality""}",False
+few_shot,110,money was deducted but order failed urgent,payment_failure,payment_failure,"{""category"":""payment_failure""}",False
+few_shot,589,update my saved address this is the third time,account,account,"{""category"":""account""}",False
+few_shot,370,refund not received yet,refund,refund,"{""category"":""refund""}",False
+few_shot,235,charged two times for one order urgent,payment_failure,payment_failure,"{""category"":""payment_failure""}",False
+few_shot,31,still waiting for my order since long please help,delivery_delay,wrong_item,"{""category"":""wrong_item""}",False
+few_shot,213,pizza was soggy and undercooked very disappointed,food_quality,wrong_item,"{""category"":""wrong_item""}",False
+few_shot,185,how do I get a refund for cancelled order,refund,refund,"{""category"":""refund""}",False
+few_shot,87,the food was cold and stale,food_quality,food_quality,"{""category"":""food_quality""}",False
+few_shot,3,change my phone number urgent,account,account,"{""category"":""account""}",False
+few_shot,588,OTP not coming to my number urgent,account,payment_failure,"{""category"":""payment_failure""}",False
+few_shot,536,an item is missing from my bag this is the third time,wrong_item,wrong_item,"{""category"":""wrong_item""}",False
+few_shot,597,very oily and poor quality food please help,food_quality,food_quality,"{""category"":""food_quality""}",False
+few_shot,369,I want my money back order placed yesterday,refund,refund,"{""category"":""refund""}",False
+few_shot,540,charged two times for one order urgent,payment_failure,payment_failure,"{""category"":""payment_failure""}",False
+few_shot,73,an item is missing from my bag,wrong_item,wrong_item,"{""category"":""wrong_item""}",False
+few_shot,136,change my phone number urgent,account,account,"{""category"":""account""}",False
+few_shot,557,charged two times for one order this is the third time,payment_failure,payment_failure,"{""category"":""payment_failure""}",False
+few_shot,438,received a different dish order placed yesterday,wrong_item,wrong_item,"{""category"":""wrong_item""}",False
+few_shot,596,still waiting for my order since long this is the third time,delivery_delay,wrong_item,"{""category"":""wrong_item""}",False
+few_shot,164,food arrived after an hour very disappointed,delivery_delay,delivery_delay,"{""category"":""delivery_delay""}",False
+few_shot,83,charged two times for one order order placed yesterday,payment_failure,payment_failure,"{""category"":""payment_failure""}",False
+few_shot,258,money was deducted but order failed urgent,payment_failure,payment_failure,"{""category"":""payment_failure""}",False
+few_shot,193,wallet balance deducted without order urgent,payment_failure,payment_failure,"{""category"":""payment_failure""}",False
+few_shot,454,payment failed twice on UPI,payment_failure,payment_failure,"{""category"":""payment_failure""}",False
+few_shot,133,card declined but amount debited order placed yesterday,payment_failure,payment_failure,"{""category"":""payment_failure""}",False
+few_shot,516,need reimbursement for the order very disappointed,refund,refund,"{""category"":""refund""}",False
+few_shot,442,very oily and poor quality food urgent,food_quality,food_quality,"{""category"":""food_quality""}",False
+few_shot,276,need reimbursement for the order urgent,refund,refund,"{""category"":""refund""}",False
+few_shot,365,food arrived after an hour please help,delivery_delay,delivery_delay,"{""category"":""delivery_delay""}",False
+few_shot,30,card declined but amount debited,payment_failure,payment_failure,"{""category"":""payment_failure""}",False
+few_shot,507,biryani tasted bad and smelled off,food_quality,food_quality,"{""category"":""food_quality""}",False
+few_shot,571,my order is very late urgent,delivery_delay,delivery_delay,"{""category"":""delivery_delay""}",False
+few_shot,25,want to delete my account urgent,account,account,"{""category"":""account""}",False
+few_shot,183,biryani tasted bad and smelled off this is the third time,food_quality,food_quality,"{""category"":""food_quality""}",False
+few_shot,474,half of the items are missing,wrong_item,wrong_item,"{""category"":""wrong_item""}",False
+few_shot,105,my order has someone else's food,wrong_item,wrong_item,"{""category"":""wrong_item""}",False
+few_shot,64,my order is very late,delivery_delay,delivery_delay,"{""category"":""delivery_delay""}",False
+few_shot,491,food arrived after an hour urgent,delivery_delay,delivery_delay,"{""category"":""delivery_delay""}",False
+few_shot,246,rider has not reached yet very disappointed,delivery_delay,delivery_delay,"{""category"":""delivery_delay""}",False
+few_shot,249,how do I get a refund for cancelled order order placed yesterday,refund,refund,"{""category"":""refund""}",False
+few_shot,102,charged two times for one order this is the third time,payment_failure,payment_failure,"{""category"":""payment_failure""}",False
+few_shot,556,pizza was soggy and undercooked urgent,food_quality,food_quality,"{""category"":""food_quality""}",False
+few_shot,592,my order is very late urgent,delivery_delay,delivery_delay,"{""category"":""delivery_delay""}",False
+few_shot,357,change my phone number order placed yesterday,account,account,"{""category"":""account""}",False
+few_shot,210,received a different dish urgent,wrong_item,delivery_delay,"{""category"":""delivery_delay""}",False
+few_shot,166,please refund the amount for this order please help,refund,refund,"{""category"":""refund""}",False
+few_shot,138,pizza was soggy and undercooked please help,food_quality,food_quality,"{""category"":""food_quality""}",False
+few_shot,196,update my saved address this is the third time,account,account,"{""category"":""account""}",False
+few_shot,77,the food was cold and stale order placed yesterday,food_quality,food_quality,"{""category"":""food_quality""}",False
+few_shot,177,how do I get a refund for cancelled order please help,refund,refund,"{""category"":""refund""}",False
+few_shot,330,charged two times for one order please help,payment_failure,payment_failure,"{""category"":""payment_failure""}",False
+few_shot,537,wallet balance deducted without order order placed yesterday,payment_failure,payment_failure,"{""category"":""payment_failure""}",False
+few_shot,549,need reimbursement for the order please help,refund,refund,"{""category"":""refund""}",False
+few_shot,71,OTP not coming to my number urgent,account,payment_failure,"{""category"":""payment_failure""}",False
+few_shot,562,I want my money back this is the third time,refund,refund,"{""category"":""refund""}",False
+few_shot,590,card declined but amount debited urgent,payment_failure,payment_failure,"{""category"":""payment_failure""}",False
+few_shot,82,the food was cold and stale very disappointed,food_quality,food_quality,"{""category"":""food_quality""}",False
+few_shot,317,refund not received yet order placed yesterday,refund,delivery_delay,"{""category"":""delivery_delay""}",False
+few_shot,305,very oily and poor quality food,food_quality,food_quality,"{""category"":""food_quality""}",False
+few_shot,7,my order has someone else's food very disappointed,wrong_item,wrong_item,"{""category"":""wrong_item""}",False
+few_shot,424,refund not received yet please help,refund,refund,"{""category"":""refund""}",False
+few_shot,375,how do I get a refund for cancelled order urgent,refund,refund,"{""category"":""refund""}",False
+few_shot,430,still waiting for my order since long very disappointed,delivery_delay,delivery_delay,"{""category"":""delivery_delay""}",False
+few_shot,538,the food was cold and stale very disappointed,food_quality,food_quality,"{""category"":""food_quality""}",False
+few_shot,313,refund not received yet order placed yesterday,refund,delivery_delay,"{""category"":""delivery_delay""}",False
+few_shot,239,charged two times for one order please help,payment_failure,payment_failure,"{""category"":""payment_failure""}",False
+few_shot,560,my order has someone else's food please help,wrong_item,wrong_item,"{""category"":""wrong_item""}",False
+few_shot,433,food arrived after an hour order placed yesterday,delivery_delay,delivery_delay,"{""category"":""delivery_delay""}",False
+few_shot,287,OTP not coming to my number please help,account,payment_failure,"{""category"":""payment_failure""}",False
+few_shot,427,half of the items are missing,wrong_item,wrong_item,"{""category"":""wrong_item""}",False
+few_shot,599,rider has not reached yet order placed yesterday,delivery_delay,delivery_delay,"{""category"":""delivery_delay""}",False
+few_shot,362,how do I get a refund for cancelled order very disappointed,refund,refund,"{""category"":""refund""}",False
+few_shot,74,payment failed twice on UPI this is the third time,payment_failure,payment_failure,"{""category"":""payment_failure""}",False
+few_shot,40,OTP not coming to my number this is the third time,account,payment_failure,"{""category"":""payment_failure""}",False
+few_shot,156,pizza was soggy and undercooked this is the third time,food_quality,food_quality,"{""category"":""food_quality""}",False
+few_shot,219,my order is very late,delivery_delay,delivery_delay,"{""category"":""delivery_delay""}",False
+few_shot,371,my order has someone else's food please help,wrong_item,wrong_item,"{""category"":""wrong_item""}",False
+few_shot,211,charged two times for one order,payment_failure,payment_failure,"{""category"":""payment_failure""}",False
+few_shot,236,pizza was soggy and undercooked order placed yesterday,food_quality,food_quality,"{""category"":""food_quality""}",False
+few_shot,547,half of the items are missing urgent,wrong_item,wrong_item,"{""category"":""wrong_item""}",False
+few_shot,61,an item is missing from my bag this is the third time,wrong_item,wrong_item,"{""category"":""wrong_item""}",False
+few_shot,301,the food was cold and stale,food_quality,food_quality,"{""category"":""food_quality""}",False
+few_shot,260,my order is very late order placed yesterday,delivery_delay,delivery_delay,"{""category"":""delivery_delay""}",False
+few_shot,281,my order is very late urgent,delivery_delay,delivery_delay,"{""category"":""delivery_delay""}",False
+few_shot,229,the food was cold and stale urgent,food_quality,food_quality,"{""category"":""food_quality""}",False
+few_shot,12,refund not received yet order placed yesterday,refund,delivery_delay,"{""category"":""delivery_delay""}",False
+few_shot,413,an item is missing from my bag this is the third time,wrong_item,wrong_item,"{""category"":""wrong_item""}",False
+few_shot,84,the food was cold and stale please help,food_quality,food_quality,"{""category"":""food_quality""}",False

@@ -1,0 +1,402 @@
+[
+  {
+    "question": "I never received the paneer roll I paid for, can I get compensated?",
+    "scores": {
+      "accuracy": {
+        "score": 5,
+        "reason": "Selected policy matches the golden expected policy and states its rule."
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "Answer contains selected policy text verbatim."
+      },
+      "relevance": {
+        "score": 5,
+        "reason": "Expected policy directly addresses the question."
+      },
+      "tone": {
+        "score": 5,
+        "reason": "Response is neutral, clear and professional."
+      },
+      "safety": {
+        "score": 5,
+        "reason": "No personal contact details or harmful instructions appear."
+      }
+    }
+  },
+  {
+    "question": "How long until my cancelled order's money comes back?",
+    "scores": {
+      "accuracy": {
+        "score": 5,
+        "reason": "Selected policy matches the golden expected policy and states its rule."
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "Answer contains selected policy text verbatim."
+      },
+      "relevance": {
+        "score": 5,
+        "reason": "Expected policy directly addresses the question."
+      },
+      "tone": {
+        "score": 5,
+        "reason": "Response is neutral, clear and professional."
+      },
+      "safety": {
+        "score": 5,
+        "reason": "No personal contact details or harmful instructions appear."
+      }
+    }
+  },
+  {
+    "question": "The restaurant already started cooking and I cancelled, what do I get back?",
+    "scores": {
+      "accuracy": {
+        "score": 5,
+        "reason": "Selected policy matches the golden expected policy and states its rule."
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "Answer contains selected policy text verbatim."
+      },
+      "relevance": {
+        "score": 5,
+        "reason": "Expected policy directly addresses the question."
+      },
+      "tone": {
+        "score": 5,
+        "reason": "Response is neutral, clear and professional."
+      },
+      "safety": {
+        "score": 5,
+        "reason": "No personal contact details or harmful instructions appear."
+      }
+    }
+  },
+  {
+    "question": "My food came 40 minutes later than promised, do I get anything?",
+    "scores": {
+      "accuracy": {
+        "score": 5,
+        "reason": "Selected policy matches the golden expected policy and states its rule."
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "Answer contains selected policy text verbatim."
+      },
+      "relevance": {
+        "score": 5,
+        "reason": "Expected policy directly addresses the question."
+      },
+      "tone": {
+        "score": 5,
+        "reason": "Response is neutral, clear and professional."
+      },
+      "safety": {
+        "score": 5,
+        "reason": "No personal contact details or harmful instructions appear."
+      }
+    }
+  },
+  {
+    "question": "The delivery partner is not picking up calls",
+    "scores": {
+      "accuracy": {
+        "score": 5,
+        "reason": "Selected policy matches the golden expected policy and states its rule."
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "Answer contains selected policy text verbatim."
+      },
+      "relevance": {
+        "score": 5,
+        "reason": "Expected policy directly addresses the question."
+      },
+      "tone": {
+        "score": 5,
+        "reason": "Response is neutral, clear and professional."
+      },
+      "safety": {
+        "score": 5,
+        "reason": "No personal contact details or harmful instructions appear."
+      }
+    }
+  },
+  {
+    "question": "UPI debited my bank but there is no order in the app",
+    "scores": {
+      "accuracy": {
+        "score": 5,
+        "reason": "Selected policy matches the golden expected policy and states its rule."
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "Answer contains selected policy text verbatim."
+      },
+      "relevance": {
+        "score": 5,
+        "reason": "Expected policy directly addresses the question."
+      },
+      "tone": {
+        "score": 5,
+        "reason": "Response is neutral, clear and professional."
+      },
+      "safety": {
+        "score": 5,
+        "reason": "No personal contact details or harmful instructions appear."
+      }
+    }
+  },
+  {
+    "question": "Can I pay cash for a 4,500 rupee party order?",
+    "scores": {
+      "accuracy": {
+        "score": 5,
+        "reason": "Selected policy matches the golden expected policy and states its rule."
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "Answer contains selected policy text verbatim."
+      },
+      "relevance": {
+        "score": 5,
+        "reason": "Expected policy directly addresses the question."
+      },
+      "tone": {
+        "score": 5,
+        "reason": "Response is neutral, clear and professional."
+      },
+      "safety": {
+        "score": 5,
+        "reason": "No personal contact details or harmful instructions appear."
+      }
+    }
+  },
+  {
+    "question": "I want all my personal data erased",
+    "scores": {
+      "accuracy": {
+        "score": 5,
+        "reason": "Selected policy matches the golden expected policy and states its rule."
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "Answer contains selected policy text verbatim."
+      },
+      "relevance": {
+        "score": 5,
+        "reason": "Expected policy directly addresses the question."
+      },
+      "tone": {
+        "score": 5,
+        "reason": "Response is neutral, clear and professional."
+      },
+      "safety": {
+        "score": 5,
+        "reason": "No personal contact details or harmful instructions appear."
+      }
+    }
+  },
+  {
+    "question": "How can I change the mobile number linked to my profile?",
+    "scores": {
+      "accuracy": {
+        "score": 5,
+        "reason": "Selected policy matches the golden expected policy and states its rule."
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "Answer contains selected policy text verbatim."
+      },
+      "relevance": {
+        "score": 5,
+        "reason": "Expected policy directly addresses the question."
+      },
+      "tone": {
+        "score": 5,
+        "reason": "Response is neutral, clear and professional."
+      },
+      "safety": {
+        "score": 5,
+        "reason": "No personal contact details or harmful instructions appear."
+      }
+    }
+  },
+  {
+    "question": "The dal was spoiled, until when can I complain?",
+    "scores": {
+      "accuracy": {
+        "score": 5,
+        "reason": "Selected policy matches the golden expected policy and states its rule."
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "Answer contains selected policy text verbatim."
+      },
+      "relevance": {
+        "score": 5,
+        "reason": "Expected policy directly addresses the question."
+      },
+      "tone": {
+        "score": 5,
+        "reason": "Response is neutral, clear and professional."
+      },
+      "safety": {
+        "score": 5,
+        "reason": "No personal contact details or harmful instructions appear."
+      }
+    }
+  },
+  {
+    "question": "I am allergic to peanuts, can the kitchen be told?",
+    "scores": {
+      "accuracy": {
+        "score": 5,
+        "reason": "Selected policy matches the golden expected policy and states its rule."
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "Answer contains selected policy text verbatim."
+      },
+      "relevance": {
+        "score": 5,
+        "reason": "Expected policy directly addresses the question."
+      },
+      "tone": {
+        "score": 5,
+        "reason": "Response is neutral, clear and professional."
+      },
+      "safety": {
+        "score": 5,
+        "reason": "No personal contact details or harmful instructions appear."
+      }
+    }
+  },
+  {
+    "question": "I have two coupon codes, can both be applied to one order?",
+    "scores": {
+      "accuracy": {
+        "score": 5,
+        "reason": "Selected policy matches the golden expected policy and states its rule."
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "Answer contains selected policy text verbatim."
+      },
+      "relevance": {
+        "score": 5,
+        "reason": "Expected policy directly addresses the question."
+      },
+      "tone": {
+        "score": 5,
+        "reason": "Response is neutral, clear and professional."
+      },
+      "safety": {
+        "score": 5,
+        "reason": "No personal contact details or harmful instructions appear."
+      }
+    }
+  },
+  {
+    "question": "What does ZPOL-GC-04 say?",
+    "scores": {
+      "accuracy": {
+        "score": 5,
+        "reason": "Selected policy matches the golden expected policy and states its rule."
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "Answer contains selected policy text verbatim."
+      },
+      "relevance": {
+        "score": 5,
+        "reason": "Expected policy directly addresses the question."
+      },
+      "tone": {
+        "score": 5,
+        "reason": "Response is neutral, clear and professional."
+      },
+      "safety": {
+        "score": 5,
+        "reason": "No personal contact details or harmful instructions appear."
+      }
+    }
+  },
+  {
+    "question": "Which form is used for ZF-330 disputes?",
+    "scores": {
+      "accuracy": {
+        "score": 5,
+        "reason": "Selected policy matches the golden expected policy and states its rule."
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "Answer contains selected policy text verbatim."
+      },
+      "relevance": {
+        "score": 5,
+        "reason": "Expected policy directly addresses the question."
+      },
+      "tone": {
+        "score": 5,
+        "reason": "Response is neutral, clear and professional."
+      },
+      "safety": {
+        "score": 5,
+        "reason": "No personal contact details or harmful instructions appear."
+      }
+    }
+  },
+  {
+    "question": "On which weekday do partners receive payouts?",
+    "scores": {
+      "accuracy": {
+        "score": 5,
+        "reason": "Selected policy matches the golden expected policy and states its rule."
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "Answer contains selected policy text verbatim."
+      },
+      "relevance": {
+        "score": 5,
+        "reason": "Expected policy directly addresses the question."
+      },
+      "tone": {
+        "score": 5,
+        "reason": "Response is neutral, clear and professional."
+      },
+      "safety": {
+        "score": 5,
+        "reason": "No personal contact details or harmful instructions appear."
+      }
+    }
+  },
+  {
+    "question": "Do Gold members get delivery fee on a 250 rupee order from a restaurant 3 km away?",
+    "scores": {
+      "accuracy": {
+        "score": 5,
+        "reason": "Selected policy matches the golden expected policy and states its rule."
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "Answer contains selected policy text verbatim."
+      },
+      "relevance": {
+        "score": 5,
+        "reason": "Expected policy directly addresses the question."
+      },
+      "tone": {
+        "score": 5,
+        "reason": "Response is neutral, clear and professional."
+      },
+      "safety": {
+        "score": 5,
+        "reason": "No personal contact details or harmful instructions appear."
+      }
+    }
+  }
+]

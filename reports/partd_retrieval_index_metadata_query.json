@@ -1,0 +1,20 @@
+[
+  {
+    "doc_id": "ZPOL-RF-03",
+    "category": "RF",
+    "cosine_similarity": 0.558002,
+    "indexed_text": "ZPOL-RF-03: An order cancelled after preparation has started receives a refund of at most 50 percent of the food value."
+  },
+  {
+    "doc_id": "ZPOL-RF-01",
+    "category": "RF",
+    "cosine_similarity": 0.502443,
+    "indexed_text": "ZPOL-RF-01: Refunds for wrong or missing items are approved within 24 hours of delivery when the issue is reported in the app."
+  },
+  {
+    "doc_id": "ZPOL-RF-02",
+    "category": "RF",
+    "cosine_similarity": 0.463465,
+    "indexed_text": "ZPOL-RF-02: An order cancelled before the restaurant accepts it is refunded in full to the original payment method in 5 to 7 working days."
+  }
+]

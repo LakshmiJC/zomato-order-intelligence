@@ -1,0 +1,5 @@
+retriever,hit_rate_at_3,mrr
+dense_cosine,0.8125,0.808929
+bm25,0.75,0.639824
+hybrid_rrf_k60,0.75,0.723512
+hybrid_cross_encoder_rerank,0.875,0.863095

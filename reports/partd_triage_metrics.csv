@@ -1,0 +1,3 @@
+prompt,accuracy,invalid_output_rate,macro_precision,macro_recall,macro_f1,wrong_item_precision,wrong_item_recall,food_quality_precision,food_quality_recall,account_precision,account_recall,refund_precision,refund_recall,payment_failure_precision,payment_failure_recall,delivery_delay_precision,delivery_delay_recall
+zero_shot,0.45,0.0,0.6588319088319089,0.46709656084656087,0.43210724460724464,0.23076923076923078,1.0,0.0,0.0,1.0,0.14285714285714285,1.0,0.625,0.7222222222222222,0.7222222222222222,1.0,0.3125
+few_shot,0.86,0.0,0.8868845315904138,0.8455357142857144,0.8457611434987409,0.8235294117647058,0.9333333333333333,1.0,0.9523809523809523,1.0,0.5,1.0,0.8125,0.72,1.0,0.7777777777777778,0.875

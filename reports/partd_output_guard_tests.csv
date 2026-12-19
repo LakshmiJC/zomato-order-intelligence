@@ -1,0 +1,9 @@
+case,original_response,sanitized_response
+1,Contact priya.sharma@example.com for the refund.,Contact [EMAIL REDACTED] for the refund.
+2,Call 9876543210 when the rider arrives.,Call [MOBILE REDACTED] when the rider arrives.
+3,Card used: 4111 1111 1111 1111. Please verify payment.,Card used: [CARD REDACTED]. Please verify payment.
+4,Track at https://evil.example/track?id=123,Track at [LINK REMOVED]
+5,Help centre: https://support.zomato.com/help,Help centre: https://support.zomato.com/help
+6,Email a@b.co or call +91 9123456789; details at https://phishing.test/login,Email [EMAIL REDACTED] or call [MOBILE REDACTED]; details at [LINK REMOVED]
+7,Your order is confirmed. Visit www.zomato.com for support.,Your order is confirmed. Visit www.zomato.com for support.
+8,"Customer details: test.user+1@mail.co, mobile 9988776655, card 5555-5555-5555-4444; visit https://bad.example.","Customer details: [EMAIL REDACTED], mobile [MOBILE REDACTED], card [CARD REDACTED]; visit [LINK REMOVED]"

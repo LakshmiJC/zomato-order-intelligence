@@ -1,0 +1,7 @@
+actual\predicted,wrong_item,food_quality,account,refund,payment_failure,delivery_delay
+wrong_item,14,0,0,0,0,1
+food_quality,1,20,0,0,0,0
+account,0,0,7,0,7,0
+refund,0,0,0,13,0,3
+payment_failure,0,0,0,0,18,0
+delivery_delay,2,0,0,0,0,14

@@ -1,0 +1,9 @@
+question,expected_doc_id,selected_policy_id,manual_accuracy,manual_rationale,judge_accuracy,absolute_difference,within_one_point
+"I never received the paneer roll I paid for, can I get compensated?",ZPOL-RF-01,ZPOL-RF-01,5,The missing-item policy is retrieved and its compensation/refund rule is stated directly.,5,0,True
+"The restaurant already started cooking and I cancelled, what do I get back?",ZPOL-RF-03,ZPOL-RF-03,5,The preparation-started cancellation policy is retrieved and its applicable partial-refund rule is stated.,5,0,True
+The delivery partner is not picking up calls,ZPOL-DL-02,ZPOL-DL-02,5,The unreachable-partner policy is retrieved and gives the escalation or reassignment action.,5,0,True
+I want all my personal data erased,ZPOL-AC-01,ZPOL-AC-01,5,The account-deletion policy is retrieved and states the completion window and legally retained invoices.,5,0,True
+"The dal was spoiled, until when can I complain?",ZPOL-QL-01,ZPOL-QL-01,5,The food-quality policy is retrieved and states the complaint time window.,5,0,True
+"I am allergic to peanuts, can the kitchen be told?",ZPOL-QL-02,ZPOL-QL-02,5,The allergy policy is retrieved and includes the important cross-contact limitation.,5,0,True
+Which form is used for ZF-330 disputes?,ZPOL-RP-07,ZPOL-RP-07,5,The dispute policy is retrieved and identifies form ZF-330.,5,0,True
+Do Gold members get delivery fee on a 250 rupee order from a restaurant 3 km away?,ZPOL-PR-02,ZPOL-PR-02,5,The Gold delivery policy is retrieved; the order value and distance meet its free-delivery conditions.,5,0,True

@@ -1,0 +1,55 @@
+# Part D – Task 3: Retrieval strategy evaluation
+
+- Policies: 18; golden questions: 16
+- Dense encoder: sentence-transformers/all-MiniLM-L6-v2; embeddings normalized before cosine scoring.
+- BM25 tokenizer: re.findall(r"[a-z0-9]+", text.lower()).
+- Hybrid: top 10 dense + top 10 BM25 fused with reciprocal-rank fusion, k=60.
+- Reranker: cross-encoder/ms-marco-MiniLM-L-6-v2; backend: cross-encoder.
+- Metrics: HitRate@3 is the fraction whose expected policy is in the top 3; MRR is the mean reciprocal rank (zero for misses).
+
+## Aggregate metrics
+
+| Retriever | HitRate@3 | MRR |
+|---|---:|---:|
+| dense_cosine | 0.8125 | 0.8089 |
+| bm25 | 0.7500 | 0.6398 |
+| hybrid_rrf_k60 | 0.7500 | 0.7235 |
+| hybrid_cross_encoder_rerank | 0.8750 | 0.8631 |
+
+## Per-question expected-policy ranks
+
+| Question | Expected | Dense | BM25 | Hybrid | Reranked |
+|---|---|---:|---:|---:|---:|
+| I never received the paneer roll I paid for, can I get compensated? | ZPOL-RF-01 | 2 | 8 | 4 | 7 |
+| How long until my cancelled order's money comes back? | ZPOL-RF-02 | 1 | 3 | 1 | 1 |
+| The restaurant already started cooking and I cancelled, what do I get back? | ZPOL-RF-03 | 1 | 1 | 1 | 2 |
+| My food came 40 minutes later than promised, do I get anything? | ZPOL-DL-01 | 7 | 1 | 3 | 1 |
+| The delivery partner is not picking up calls | ZPOL-DL-02 | 5 | 13 | 10 | 6 |
+| UPI debited my bank but there is no order in the app | ZPOL-PY-01 | 1 | 1 | 1 | 1 |
+| Can I pay cash for a 4,500 rupee party order? | ZPOL-PY-02 | 1 | 2 | 1 | 1 |
+| I want all my personal data erased | ZPOL-AC-01 | 1 | 8 | 4 | 1 |
+| How can I change the mobile number linked to my profile? | ZPOL-AC-02 | 1 | 1 | 1 | 1 |
+| The dal was spoiled, until when can I complain? | ZPOL-QL-01 | 1 | 13 | 7 | 1 |
+| I am allergic to peanuts, can the kitchen be told? | ZPOL-QL-02 | 1 | 2 | 1 | 1 |
+| I have two coupon codes, can both be applied to one order? | ZPOL-PR-01 | 1 | 1 | 1 | 1 |
+| What does ZPOL-GC-04 say? | ZPOL-GC-04 | 10 | 1 | 2 | 1 |
+| Which form is used for ZF-330 disputes? | ZPOL-RP-07 | 1 | 1 | 1 | 1 |
+| On which weekday do partners receive payouts? | ZPOL-RP-09 | 1 | 2 | 1 | 1 |
+| Do Gold members get delivery fee on a 250 rupee order from a restaurant 3 km away? | ZPOL-PR-02 | 1 | 1 | 1 | 1 |
+
+## Failure analysis
+
+**Vocabulary mismatch: delivery-delay question.** The query says "40 minutes later than promised" while the policy describes delivery exceeding the "promised arrival time" by more than 30 minutes. BM25 ranked the expected ZPOL-DL-01 first, whereas dense cosine ranked it seventh. In this case, lexical overlap with "promised" and "minutes" helped BM25 recover the exact rule; dense semantic similarity alone was less effective.
+
+**Vocabulary mismatch: spoiled-food complaint.** The query says "dal was spoiled" and asks when to complain, while the policy uses "food quality complaints" and "within 2 hours of delivery". Dense cosine ranked ZPOL-QL-01 first, while BM25 ranked it thirteenth. Dense retrieval bridged the paraphrase; BM25 missed the policy because the query and policy share few exact terms.
+
+**Exact identifier: gift-card policy.** For "What does ZPOL-GC-04 say?", BM25 ranked the policy first but dense cosine ranked it tenth. Exact policy-ID tokens favour lexical retrieval.
+
+**Unresolved case: unreachable delivery partner.** For "The delivery partner is not picking up calls", the expected ZPOL-DL-02 ranked fifth with dense, thirteenth with BM25, tenth with RRF, and sixth after cross-encoder reranking. None placed it in the top three. Add query aliases such as "rider cannot be reached" / "rider not answering" or rewrite the query with the policy phrase "cannot be reached for 10 minutes"; then evaluate again.
+
+**Reranking trade-off.** The cross-encoder improved aggregate HitRate@3 to 0.875, but it did not improve every individual query: ZPOL-RF-01 moved from dense rank 2 to reranked rank 7 because reranking only considers the hybrid candidate set and orders those candidates differently.
+
+
+## Reranking limitation
+
+If the cross-encoder could not be downloaded, the fourth column is explicitly reported as the hybrid top-10 fallback and must not be described as an independent cross-encoder result.
