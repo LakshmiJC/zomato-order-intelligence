@@ -34,9 +34,29 @@ Output: PENDING
 ## Monitoring
 Command: `python scripts/partE_monitoring_smoke.py`
 
-Expected: 200 successful TestClient requests; report P50/P95/P99 and retain 20 safe JSONL samples under reports.
-
-Output: PENDING
+Output (Google Colab, user-reported):
+```json
+{
+  "requests_sent": 200,
+  "successful_requests": 200,
+  "failed_requests": 0,
+  "client_latency_p50_ms": 17.933738000010635,
+  "client_latency_p95_ms": 21.462464549631477,
+  "client_latency_p99_ms": 25.275223500211716,
+  "api_metrics": {
+    "total_predictions": 200,
+    "errors": 0,
+    "last_100_cancel_risk_flagged_share": 0.1,
+    "latency_observations": 200,
+    "latency_ms": {
+      "p50": 13.646,
+      "p95": 16.871,
+      "p99": 20.71
+    }
+  }
+}
+```
+Result: Monitoring smoke test passed (200/200 requests; zero failures; zero API errors).
 
 ## Docker
 Commands:
