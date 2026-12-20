@@ -76,6 +76,26 @@ def main() -> None:
     forest = IsolationForest(contamination=0.01, random_state=RANDOM_STATE)
     pred_if = (forest.fit_predict(X) == -1)
 
+    # Sensitivity analysis: compare the expected outlier fractions.
+    if_sensitivity_rows = []
+    for contamination in (0.005, 0.01, 0.02):
+        sensitivity_forest = IsolationForest(
+            contamination=contamination, random_state=RANDOM_STATE
+        )
+        sensitivity_pred = sensitivity_forest.fit_predict(X) == -1
+        if_sensitivity_rows.append(
+            evaluate(
+                f"Isolation Forest (contamination={contamination:.3f})",
+                y_true,
+                sensitivity_pred,
+            )
+        )
+    if_sensitivity = pd.DataFrame(if_sensitivity_rows)
+    if_sensitivity.insert(0, "contamination", [0.005, 0.01, 0.02])
+    if_sensitivity.to_csv(
+        REPORTS / "partc_isolation_forest_sensitivity.csv", index=False
+    )
+
     rows = [
         evaluate("Z-score (raw order value, |z| > 3)", y_true, pred_z),
         evaluate("IQR (1.5 x IQR fences)", y_true, pred_iqr),
@@ -129,6 +149,12 @@ def main() -> None:
         "",
         "The log1p transform compresses the right tail of positive order values. This can reduce the influence of extreme high-value baskets on the mean and standard deviation, changing which observations cross the absolute z-score threshold.",
         "",
+        "## Isolation Forest contamination sensitivity",
+        "",
+        if_sensitivity.to_markdown(index=False, floatfmt=".4f"),
+        "",
+        "The three models use identical features and random_state=42; only the contamination parameter changes. Contamination controls the expected proportion of observations labelled as outliers, so compare flagged volume as well as precision, recall and F1 against the supplied anomaly labels.",
+        "",
         "## Provisional selection",
         "",
         f"By F1 on the supplied labelled anomaly IDs, the best of the three evaluated methods is: {best['method']} (F1={best['f1']:.4f}).",
@@ -137,7 +163,7 @@ def main() -> None:
         "## Reproducibility",
         "",
         "Run: python scripts/partc_anomaly_detection.py",
-        "Outputs: reports/partc_anomaly_comparison.csv, reports/partc_anomaly_sensitivity.csv, data/anomaly_predictions.csv, and this report.",
+        "Outputs: reports/partc_anomaly_comparison.csv, reports/partc_anomaly_sensitivity.csv, reports/partc_isolation_forest_sensitivity.csv, data/anomaly_predictions.csv, and this report.",
         "",
     ]
     (REPORTS / "partc_anomaly_detection.md").write_text("\n".join(lines), encoding="utf-8")
@@ -148,6 +174,8 @@ def main() -> None:
     print(comparison.to_string(index=False))
     print("\nRaw vs log sensitivity:")
     print(sensitivity.to_string(index=False))
+    print("\nIsolation Forest contamination sensitivity:")
+    print(if_sensitivity.to_string(index=False))
     print("\nCreated anomaly detection outputs successfully.")
 
 
