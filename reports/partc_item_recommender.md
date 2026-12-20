@@ -8,14 +8,14 @@
 - Training-matrix density: 6.6124%; sparsity: 93.3876%.
 - User ratings are mean-centred using each user's training-rating mean.
 - Item-item cosine similarities are computed from training ratings only.
-- Prediction uses at most 3 positive-similarity neighbours; if none exist, it falls back to that user's training mean.
+- Prediction uses at most 10 positive-similarity neighbours; if none exist, it falls back to that user's training mean.
 
 ## Held-out RMSE
 
-| model                                               |     rmse |
-|:----------------------------------------------------|---------:|
-| Global-mean baseline                                | 1.170634 |
-| Mean-centred item-based (top 3 positive neighbours) | 0.995844 |
+| model                                                |     rmse |
+|:-----------------------------------------------------|---------:|
+| Global-mean baseline                                 | 1.170634 |
+| Mean-centred item-based (top 10 positive neighbours) | 0.994519 |
 
 The item-based model is compared with the global-mean baseline on the same held-out ratings. Lower RMSE is better.
 
@@ -23,11 +23,11 @@ The item-based model is compared with the global-mean baseline on the same held-
 
 |   user_id |   rank |   restaurant_id |   predicted_rating |
 |----------:|-------:|----------------:|-------------------:|
-|    1.0000 | 1.0000 |         77.0000 |             4.7928 |
-|    1.0000 | 2.0000 |         35.0000 |             4.7841 |
-|    1.0000 | 3.0000 |         44.0000 |             4.7783 |
-|    1.0000 | 4.0000 |         74.0000 |             4.7760 |
-|    1.0000 | 5.0000 |         36.0000 |             4.7463 |
+|    1.0000 | 1.0000 |         35.0000 |             4.7148 |
+|    1.0000 | 2.0000 |         44.0000 |             4.7057 |
+|    1.0000 | 3.0000 |         77.0000 |             4.6627 |
+|    1.0000 | 4.0000 |         36.0000 |             4.6468 |
+|    1.0000 | 5.0000 |         68.0000 |             4.6444 |
 |    2.0000 | 1.0000 |         66.0000 |             4.1176 |
 |    2.0000 | 2.0000 |         64.0000 |             4.1037 |
 |    2.0000 | 3.0000 |         13.0000 |             4.1005 |

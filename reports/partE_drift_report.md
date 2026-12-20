@@ -4,13 +4,12 @@
 - Reference: data/train.csv (9,568 rows).
 - Normal comparison: data/test.csv (2,392 rows).
 - Shifted test copy: 2,392 rows; distance_km increased by exactly 4 km.
-- Weather relabelled with seed 42 until heavy_rain is exactly 598 rows (25% rounded); 419 rows relabelled. Missing weather rows were eligible.
+- Weather relabelled with seed 42; 683 labels changed and heavy_rain is exactly 598 rows (25% rounded). Missing weather rows were eligible.
 
 ## Method
 - Numeric inputs: two-sample Kolmogorov–Smirnov test and PSI using up to 10 reference-quantile bins; duplicate edges are dropped and actual bin counts are reported.
 - Missing numeric values are ignored. Empty PSI bins receive an additive 1e-4 count before shares are calculated.
 - Weather PSI uses the four fixed categories: clear, rain, heavy_rain and missing.
-- promo_used can collapse to one bin because quantile edges coincide; its PSI is zero by definition in that case.
 - Model-feature status is reported separately from monitoring status.
 
 ## Train reference vs test
@@ -22,7 +21,7 @@
 | train_reference_vs_test | prep_time_min   | numeric        | model feature          |                    9288 |                  2314 |       0.031031 |     0.055068 |          10 | 0.007839 | no drift       |
 | train_reference_vs_test | rider_load      | numeric        | model feature          |                    9275 |                  2325 |       0.007857 |     0.999793 |           5 | 0.000376 | no drift       |
 | train_reference_vs_test | promo_used      | numeric        | model feature          |                    9568 |                  2392 |       0.002404 |     1.000000 |           1 | 0.000000 | no drift       |
-| train_reference_vs_test | weather         | categorical    | model feature          |                    9369 |                  2353 |     nan        |   nan        |           4 | 0.001457 | no drift       |
+| train_reference_vs_test | weather         | categorical    | model feature          |                    9369 |                  2353 |     nan        |   nan        |           4 | 0.001450 | no drift       |
 
 ## Train reference vs shifted test
 | comparison                      | feature         | feature_type   | model_feature_status   |   reference_non_missing |   current_non_missing |   ks_statistic |   ks_p_value |   bins_used |      psi | drift_status      |
@@ -33,7 +32,7 @@
 | train_reference_vs_shifted_test | prep_time_min   | numeric        | model feature          |                    9288 |                  2314 |       0.031031 |     0.055068 |          10 | 0.007839 | no drift          |
 | train_reference_vs_shifted_test | rider_load      | numeric        | model feature          |                    9275 |                  2325 |       0.007857 |     0.999793 |           5 | 0.000376 | no drift          |
 | train_reference_vs_shifted_test | promo_used      | numeric        | model feature          |                    9568 |                  2392 |       0.002404 |     1.000000 |           1 | 0.000000 | no drift          |
-| train_reference_vs_shifted_test | weather         | categorical    | model feature          |                    9369 |                  2357 |     nan        |   nan        |           4 | 0.231483 | significant drift |
+| train_reference_vs_shifted_test | weather         | categorical    | model feature          |                    9369 |                  2392 |     nan        |   nan        |           4 | 0.245658 | significant drift |
 
 ## PSI interpretation
 - PSI below 0.10: no drift.

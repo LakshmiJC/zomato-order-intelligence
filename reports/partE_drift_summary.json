@@ -7,7 +7,7 @@
   "distance_shift_km": 4.0,
   "weather_target_share": 0.25,
   "weather_target_heavy_rain_rows": 598,
-  "weather_rows_relabelled": 419,
+  "weather_rows_relabelled": 683,
   "weather_final_heavy_rain_rows": 598,
   "weather_random_seed": 42,
   "numeric_features": [

@@ -1,15 +1,15 @@
 comparison,feature,feature_type,model_feature_status,reference_non_missing,current_non_missing,ks_statistic,ks_p_value,bins_used,psi,drift_status
-train_reference_vs_test,items,numeric,model feature,9568,2392,0.014736622073578596,0.7968154021569609,6,0.0034185962482143934,no drift
-train_reference_vs_test,order_value_inr,numeric,model feature,9568,2392,0.015468227424749164,0.7460209398970103,10,0.002694840013086019,no drift
-train_reference_vs_test,distance_km,numeric,model feature,9180,2304,0.01722324346405229,0.6377905884626668,10,0.005572535233670956,no drift
-train_reference_vs_test,prep_time_min,numeric,model feature,9288,2314,0.03103055066080935,0.05506821157606136,10,0.007839206786244795,no drift
-train_reference_vs_test,rider_load,numeric,model feature,9275,2325,0.007856708112338058,0.9997930826338552,5,0.0003758068244654731,no drift
+train_reference_vs_test,items,numeric,model feature,9568,2392,0.014736622073578596,0.7968154021569609,6,0.0034185946886362622,no drift
+train_reference_vs_test,order_value_inr,numeric,model feature,9568,2392,0.015468227424749164,0.7460209398970103,10,0.0026948377594110274,no drift
+train_reference_vs_test,distance_km,numeric,model feature,9180,2304,0.01722324346405229,0.6377905884626668,10,0.005572530350474529,no drift
+train_reference_vs_test,prep_time_min,numeric,model feature,9288,2314,0.03103055066080935,0.05506821157606136,10,0.00783919996264586,no drift
+train_reference_vs_test,rider_load,numeric,model feature,9275,2325,0.007856708112338058,0.9997930826338552,5,0.0003758060610707545,no drift
 train_reference_vs_test,promo_used,numeric,model feature,9568,2392,0.002403846153846154,1.0,1,0.0,no drift
-train_reference_vs_test,weather,categorical,model feature,9369,2353,,,4,0.0014573002152354281,no drift
-train_reference_vs_shifted_test,items,numeric,model feature,9568,2392,0.014736622073578596,0.7968154021569609,6,0.0034185962482143934,no drift
-train_reference_vs_shifted_test,order_value_inr,numeric,model feature,9568,2392,0.015468227424749164,0.7460209398970103,10,0.002694840013086019,no drift
-train_reference_vs_shifted_test,distance_km,numeric,model feature,9180,2304,0.6262374046840958,3.29e-321,10,9.55733076742639,significant drift
-train_reference_vs_shifted_test,prep_time_min,numeric,model feature,9288,2314,0.03103055066080935,0.05506821157606136,10,0.007839206786244795,no drift
-train_reference_vs_shifted_test,rider_load,numeric,model feature,9275,2325,0.007856708112338058,0.9997930826338552,5,0.0003758068244654731,no drift
+train_reference_vs_test,weather,categorical,model feature,9369,2353,,,4,0.0014504411504101446,no drift
+train_reference_vs_shifted_test,items,numeric,model feature,9568,2392,0.014736622073578596,0.7968154021569609,6,0.0034185946886362622,no drift
+train_reference_vs_shifted_test,order_value_inr,numeric,model feature,9568,2392,0.015468227424749164,0.7460209398970103,10,0.0026948377594110274,no drift
+train_reference_vs_shifted_test,distance_km,numeric,model feature,9180,2304,0.6262374046840958,3.29e-321,10,9.557330781541909,significant drift
+train_reference_vs_shifted_test,prep_time_min,numeric,model feature,9288,2314,0.03103055066080935,0.05506821157606136,10,0.00783919996264586,no drift
+train_reference_vs_shifted_test,rider_load,numeric,model feature,9275,2325,0.007856708112338058,0.9997930826338552,5,0.0003758060610707545,no drift
 train_reference_vs_shifted_test,promo_used,numeric,model feature,9568,2392,0.002403846153846154,1.0,1,0.0,no drift
-train_reference_vs_shifted_test,weather,categorical,model feature,9369,2357,,,4,0.23148277714506726,significant drift
+train_reference_vs_shifted_test,weather,categorical,model feature,9369,2392,,,4,0.245657641550709,significant drift
