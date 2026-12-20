@@ -3,14 +3,18 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+# Make project modules importable when this file is run as a script from mlops/.
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 import joblib
 import numpy as np
 import pandas as pd
 from sklearn.metrics import average_precision_score, mean_squared_error
-
-ROOT = Path(__file__).resolve().parents[1]
 
 
 def _gate(name, passed, reason, details=None):
