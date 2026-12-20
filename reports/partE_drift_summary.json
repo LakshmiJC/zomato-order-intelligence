@@ -1,7 +1,15 @@
 {
+  "reference_file": "data/train.csv",
+  "normal_comparison_file": "data/test.csv",
   "reference_rows": 9568,
   "test_rows": 2392,
-  "simulated_shift_rows": 2392,
+  "shifted_rows": 2392,
+  "distance_shift_km": 4.0,
+  "weather_target_share": 0.25,
+  "weather_target_heavy_rain_rows": 598,
+  "weather_rows_relabelled": 419,
+  "weather_final_heavy_rain_rows": 598,
+  "weather_random_seed": 42,
   "numeric_features": [
     "items",
     "order_value_inr",
@@ -10,17 +18,23 @@
     "rider_load",
     "promo_used"
   ],
-  "categorical_features": [
-    "weather"
+  "weather_categories": [
+    "clear",
+    "rain",
+    "heavy_rain",
+    "missing"
   ],
+  "reference_quantile_bins": 10,
+  "empty_bin_epsilon": 0.0001,
   "psi_bands": {
-    "below_0.10": "low",
-    "0.10_to_below_0.20": "warning",
-    "0.20_or_more": "material"
+    "below_0.10": "no drift",
+    "0.10_to_0.20_inclusive": "monitor",
+    "above_0.20": "significant drift"
   },
-  "retraining_investigation_rule": "Investigate retraining when at least two monitored features have PSI >= 0.20, or when any material drift coincides with a model-quality gate failure. Do not retrain automatically on PSI alone.",
-  "simulated_shift_material_features": [
+  "normal_significant_features": [],
+  "shifted_significant_features": [
     "distance_km",
     "weather"
-  ]
+  ],
+  "retraining_rule": "Investigate retraining when at least two monitored inputs have PSI above 0.20, or when any input has PSI above 0.20 and a model-performance release gate fails. Do not retrain automatically from drift statistics alone; validate data quality, investigate the cause, and evaluate a candidate against the approved holdout."
 }
