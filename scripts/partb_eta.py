@@ -70,7 +70,37 @@ def main():
     co=co.reindex(co.coefficient.abs().sort_values(ascending=False).index).head(3)
     dump(Pipeline([("preprocessor",prep),("model",chosen)]),MODELS/"eta_pipeline.joblib",compress=3)
     size=(MODELS/"eta_pipeline.joblib").stat().st_size; digest=hashlib.sha256((DATA/"train.csv").read_bytes()).hexdigest()
-    pd.DataFrame([{"run_id":"FINAL","model":chosen_name,"data_version":digest,"cv_rmse_mean":float(val.RMSE.min()),"cv_rmse_std":0.0,"val_rmse":float(val.iloc[0].RMSE),"test_rmse":final["RMSE"],"test_mae":final["MAE"],"test_r2":final["R2"],"notes":"Selected on validation split; test used once for reporting."}]).to_csv(EXP/"experiment_log.csv",index=False)
+    # Record genuine candidate experiments, including every KNN k tested by 5-fold CV.
+    # Validation rows are model-selection evidence; test metrics are recorded only
+    # for the single selected final model to preserve the locked-test protocol.
+    experiment_rows=[]
+    for row in knn_rows:
+        experiment_rows.append({
+            "run_id":f"KNN_k{int(row['k'])}","model":"KNeighborsRegressor",
+            "params_json":json.dumps({"n_neighbors":int(row["k"]),"weights":"distance"},sort_keys=True),
+            "data_version":digest,"cv_rmse_mean":float(row["cv_rmse_mean"]),
+            "cv_rmse_std":float(row["cv_rmse_std"]),"val_rmse":np.nan,
+            "test_rmse":np.nan,"test_mae":np.nan,"test_r2":np.nan,
+            "notes":"Five-fold CV on training partition; no test evaluation."
+        })
+    for name, estimator, score in runs:
+        experiment_rows.append({
+            "run_id":f"VAL_{name}","model":name,
+            "params_json":json.dumps(estimator.get_params(deep=True),default=str,sort_keys=True),
+            "data_version":digest,"cv_rmse_mean":np.nan,"cv_rmse_std":np.nan,
+            "val_rmse":float(score["RMSE"]),"test_rmse":np.nan,
+            "test_mae":np.nan,"test_r2":np.nan,
+            "notes":"Fixed validation split used for model selection; test not inspected."
+        })
+    experiment_rows.append({
+        "run_id":"FINAL_LOCKED_TEST","model":chosen_name,
+        "params_json":json.dumps(chosen.get_params(deep=True),default=str,sort_keys=True),
+        "data_version":digest,"cv_rmse_mean":np.nan,"cv_rmse_std":np.nan,
+        "val_rmse":float(val.loc[val.model==chosen_name,"RMSE"].iloc[0]),
+        "test_rmse":final["RMSE"],"test_mae":final["MAE"],"test_r2":final["R2"],
+        "notes":"One locked test evaluation after validation-based selection."
+    })
+    pd.DataFrame(experiment_rows).to_csv(EXP/"experiment_log.csv",index=False)
     lines=["# Part B — Stage 1: ETA regression","",
     "Problem: predict delivery_time_min in minutes at order placement. Primary metric is RMSE; baseline predicts the training-partition mean.",
     f"Baseline test RMSE: {baseline['RMSE']:.4f} min. Selected model: {chosen_name}. Final test RMSE: {final['RMSE']:.4f} min. MAE: {final['MAE']:.4f} min. R²: {final['R2']:.4f}. Relative RMSE reduction: {100*(1-final['RMSE']/baseline['RMSE']):.2f}%. Thirty-percent target met: {final['RMSE']<=.70*baseline['RMSE']}.",
