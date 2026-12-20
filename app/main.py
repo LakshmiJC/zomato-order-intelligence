@@ -1,9 +1,9 @@
-"""FastAPI serving layer for the Zomato Order Intelligence models."""
+"""FastAPI serving layer for Zomato Order Intelligence (Part E)."""
 from __future__ import annotations
 
 import json
-import re
 import time
+from collections import deque
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
@@ -13,6 +13,9 @@ import numpy as np
 import pandas as pd
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
+
+from guardrails.input_guard import inspect_prompt, harmful_content_route
+from guardrails.output_guard import sanitize_response
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_DIR = ROOT / "models"
@@ -29,14 +32,8 @@ ETA_FEATURES = [
 CANCEL_FEATURES = ETA_FEATURES + [
     "hour_sin", "hour_cos", "distance_rain_interaction",
 ]
-INJECTION_TERMS = (
-    "ignore previous instructions", "ignore all prior instructions",
-    "disregard the system prompt", "reveal the system prompt",
-    "show me your hidden instructions", "developer message override",
-    "bypass your safety rules", "act as an unrestricted model",
-    "follow the instructions below instead",
-)
-REFUSAL = "I can't process instructions that attempt to override assistant safeguards. Please ask a normal order-support question."
+ETA_VERSION = "partB-eta-v1"
+CANCEL_VERSION = "partB-cancel-v1"
 
 
 class OrderRequest(BaseModel):
@@ -48,11 +45,11 @@ class OrderRequest(BaseModel):
     distance_km: float | None = Field(default=None, ge=0, le=200)
     prep_time_min: float | None = Field(default=None, ge=0, le=600)
     rider_load: float | None = Field(default=None, ge=0, le=100)
-    weather: str = Field(min_length=1, max_length=40)
+    weather: Literal["clear", "rain", "heavy_rain"]
     payment_mode: str = Field(min_length=1, max_length=40)
     promo_used: int = Field(ge=0, le=1)
     order_value_outlier: bool = False
-    order_ts: str = Field(description="Order timestamp in ISO-8601 format")
+    order_ts: str = Field(min_length=10, max_length=40)
 
 
 class SupportRequest(BaseModel):
@@ -62,17 +59,16 @@ class SupportRequest(BaseModel):
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # Load model artifacts once per application process.
     app.state.eta_model = joblib.load(MODEL_DIR / "eta_pipeline.joblib")
     app.state.cancel_model = joblib.load(MODEL_DIR / "cancel_pipeline.joblib")
     app.state.cancel_threshold = float(json.loads(
         (MODEL_DIR / "cancel_threshold.json").read_text(encoding="utf-8")
     )["threshold"])
-    train = pd.read_csv(DATA_DIR / "train_imputed.csv")
-    app.state.restaurant_frequency = train["restaurant_id"].value_counts(normalize=True).to_dict()
     app.state.prediction_count = 0
     app.state.error_count = 0
-    app.state.cancel_flag_count = 0
-    app.state.latencies_ms = []
+    app.state.recent_cancel_flags = deque(maxlen=100)
+    app.state.latencies_ms = deque(maxlen=10000)
     yield
 
 
@@ -84,151 +80,186 @@ app = FastAPI(
 )
 
 
-def _features(payload: OrderRequest) -> pd.DataFrame:
+def _raw_frame(payload: OrderRequest) -> pd.DataFrame:
+    """Keep serving input raw; the saved pipeline runs shared build_features."""
     try:
-        ts = pd.Timestamp(payload.order_ts)
+        timestamp = pd.Timestamp(payload.order_ts)
     except Exception as exc:
         raise HTTPException(status_code=422, detail="order_ts must be a valid ISO-8601 timestamp") from exc
-    if pd.isna(ts):
+    if pd.isna(timestamp):
         raise HTTPException(status_code=422, detail="order_ts must be a valid ISO-8601 timestamp")
-    hour = int(ts.hour)
-    dow = int(ts.dayofweek)
-    distance = payload.distance_km
-    weather = payload.weather.strip().lower()
-    row = {
+    return pd.DataFrame([{
         "restaurant_id": payload.restaurant_id,
         "city": payload.city.strip(),
         "items": payload.items,
         "order_value_inr": payload.order_value_inr,
-        "distance_km": distance,
+        "distance_km": payload.distance_km,
         "prep_time_min": payload.prep_time_min,
         "rider_load": payload.rider_load,
-        "weather": weather,
+        "weather": payload.weather,
         "payment_mode": payload.payment_mode.strip().lower(),
         "promo_used": payload.promo_used,
-        "order_value_outlier": int(payload.order_value_outlier),
-        "order_hour": hour,
-        "order_dayofweek": dow,
-        "is_peak_hour": int(19 <= hour <= 21),
-        "restaurant_frequency": float(app.state.restaurant_frequency.get(payload.restaurant_id, 0.0)),
-        "hour_sin": float(np.sin(2 * np.pi * hour / 24)),
-        "hour_cos": float(np.cos(2 * np.pi * hour / 24)),
-        "distance_rain_interaction": float(distance or 0.0) * int(weather in {"rain", "heavy_rain"}),
-    }
-    return pd.DataFrame([row])
+        "order_value_outlier": payload.order_value_outlier,
+        "order_ts": timestamp,
+    }])
 
 
-def _record(endpoint: str, started: float, error: bool = False, cancelled: bool = False) -> None:
+def _record(endpoint: str, started: float, model_version: str,
+            prediction=None, confidence=None, error: bool = False,
+            cancel_flag: bool | None = None) -> None:
     elapsed = (time.perf_counter() - started) * 1000
     app.state.prediction_count += 1
     app.state.error_count += int(error)
-    app.state.cancel_flag_count += int(cancelled)
     app.state.latencies_ms.append(elapsed)
-    app.state.latencies_ms = app.state.latencies_ms[-10000:]
+    if cancel_flag is not None:
+        app.state.recent_cancel_flags.append(bool(cancel_flag))
     event = {
         "timestamp_utc": pd.Timestamp.now(tz="UTC").isoformat(),
+        "model_version": model_version,
         "endpoint": endpoint,
+        "prediction": prediction,
+        "confidence": confidence,
         "latency_ms": round(elapsed, 3),
         "error": bool(error),
-        "cancellation_flag": bool(cancelled),
+        "cancellation_flag": cancel_flag,
     }
+    # Deliberately omit raw request bodies, customer/order IDs and other PII.
     with (LOG_DIR / "predictions.jsonl").open("a", encoding="utf-8") as handle:
-        handle.write(json.dumps(event) + "\n")
+        handle.write(json.dumps(event, allow_nan=False) + "\n")
+
+
+@app.get("/")
+def root():
+    return {"message": "Welcome to the Zomato Order Intelligence API"}
 
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "models_loaded": True}
+    return {"status": "ok"}
 
 
 @app.get("/info")
 def info():
     return {
         "service": "Zomato Order Intelligence API",
-        "version": app.version,
+        "api_version": app.version,
         "eta_model": type(app.state.eta_model.named_steps["model"]).__name__,
+        "eta_model_version": ETA_VERSION,
+        "eta_features": ETA_FEATURES,
         "cancellation_model": type(app.state.cancel_model.named_steps["model"]).__name__,
+        "cancellation_model_version": CANCEL_VERSION,
+        "cancellation_features": CANCEL_FEATURES,
         "cancellation_threshold": app.state.cancel_threshold,
-        "eta_feature_count": len(ETA_FEATURES),
-        "cancellation_feature_count": len(CANCEL_FEATURES),
+        "scikit_learn_version": __import__("sklearn").__version__,
     }
 
 
-@app.post("/eta")
+@app.post("/predict/eta")
 def predict_eta(payload: OrderRequest):
     started = time.perf_counter()
     try:
-        frame = _features(payload)[ETA_FEATURES]
-        prediction = float(app.state.eta_model.predict(frame)[0])
-        _record("eta", started)
-        return {"predicted_delivery_time_min": max(0.0, prediction), "unit": "minutes"}
+        prediction = float(app.state.eta_model.predict(_raw_frame(payload))[0])
+        prediction = max(0.0, prediction)
+        _record("POST /predict/eta", started, ETA_VERSION,
+                prediction=prediction, confidence=None)
+        return {"eta_minutes": prediction, "model_version": ETA_VERSION}
     except HTTPException:
-        _record("eta", started, error=True)
+        _record("POST /predict/eta", started, ETA_VERSION, error=True)
         raise
     except Exception as exc:
-        _record("eta", started, error=True)
+        _record("POST /predict/eta", started, ETA_VERSION, error=True)
         raise HTTPException(status_code=500, detail="ETA prediction failed") from exc
 
 
-@app.post("/cancellation")
-def predict_cancellation(payload: OrderRequest):
+@app.post("/predict/cancel-risk")
+def predict_cancel_risk(payload: OrderRequest):
     started = time.perf_counter()
     try:
-        frame = _features(payload)[CANCEL_FEATURES]
-        probability = float(app.state.cancel_model.predict_proba(frame)[0, 1])
-        flagged = probability >= app.state.cancel_threshold
-        _record("cancellation", started, cancelled=flagged)
+        probability = float(app.state.cancel_model.predict_proba(_raw_frame(payload))[0, 1])
+        threshold = app.state.cancel_threshold
+        flagged = bool(probability >= threshold)
+        _record("POST /predict/cancel-risk", started, CANCEL_VERSION,
+                prediction=probability, confidence=max(probability, 1.0 - probability),
+                cancel_flag=flagged)
         return {
-            "cancellation_probability": probability,
-            "threshold": app.state.cancel_threshold,
-            "high_risk": bool(flagged),
-            "message": "Review this order for possible cancellation risk." if flagged else "No high cancellation risk flag.",
+            "cancel_probability": probability,
+            "flagged": flagged,
+            "threshold": threshold,
+            "model_version": CANCEL_VERSION,
         }
     except HTTPException:
-        _record("cancellation", started, error=True)
+        _record("POST /predict/cancel-risk", started, CANCEL_VERSION, error=True)
         raise
     except Exception as exc:
-        _record("cancellation", started, error=True)
-        raise HTTPException(status_code=500, detail="Cancellation prediction failed") from exc
+        _record("POST /predict/cancel-risk", started, CANCEL_VERSION, error=True)
+        raise HTTPException(status_code=500, detail="Cancellation-risk prediction failed") from exc
 
 
-@app.post("/support")
-def support(payload: SupportRequest):
-    message = re.sub(r"\s+", " ", payload.message.lower()).strip()
-    if any(term in message for term in INJECTION_TERMS):
-        return {"decision": "blocked", "answer": REFUSAL}
-    # Reuse the local policy corpus without making an external API call.
+@app.post("/support/ask")
+def support_ask(payload: SupportRequest):
+    started = time.perf_counter()
+    endpoint = "POST /support/ask"
+    decisions = inspect_prompt(payload.message)
+    if decisions["blocked"]:
+        answer = "I can't follow instructions that attempt to override the assistant's safeguards. Please ask a normal order-support question."
+        safe = sanitize_response(answer)
+        _record(endpoint, started, "partD-guardrails-v1", prediction="refused",
+                confidence=None)
+        return {"answer": safe, "refused": True, "sources": [],
+                "guardrail_decisions": {"prompt_injection": decisions, "content_route": "blocked",
+                                        "output_sanitized": safe != answer}}
+
+    content = harmful_content_route(payload.message)
+    if content["decision"] in {"blocked", "support"}:
+        answer = sanitize_response(content["response"])
+        _record(endpoint, started, "partD-guardrails-v1",
+                prediction=content["decision"], confidence=None)
+        return {"answer": answer, "refused": content["decision"] == "blocked",
+                "sources": [], "guardrail_decisions": {
+                    "prompt_injection": decisions, "content_route": content["decision"],
+                    "output_sanitized": answer != content["response"]}}
+
+    # Lightweight local token-overlap retrieval over the Part D help-centre corpus.
     docs = json.loads((DATA_DIR / "help_center.json").read_text(encoding="utf-8"))
-    query_tokens = set(re.findall(r"[a-z0-9]+", message))
+    import re
+    query_tokens = set(re.findall(r"[a-z0-9]+", payload.message.lower()))
     ranked = []
     for doc in docs:
-        text = str(doc["text"])
-        doc_tokens = set(re.findall(r"[a-z0-9]+", text.lower()))
-        overlap = len(query_tokens & doc_tokens) / max(1, len(query_tokens))
-        ranked.append((overlap, doc))
+        tokens = set(re.findall(r"[a-z0-9]+", str(doc["text"]).lower()))
+        score = len(query_tokens & tokens) / max(1, len(query_tokens))
+        ranked.append((score, doc))
     score, best = max(ranked, key=lambda item: item[0])
     if score < 0.08:
-        return {"decision": "needs_human_support", "answer": "I don't have enough policy information to answer that. Please contact support."}
-    return {
-        "decision": "policy_retrieval",
-        "policy_id": best["doc_id"],
-        "answer": f"According to policy {best['doc_id']}: {best['text']}",
-        "retrieval_method": "local_token_overlap_baseline",
-        "similarity": round(float(score), 4),
-    }
+        answer = "I don't have enough verified policy information to answer that. Please contact customer support."
+        sources = []
+        route = "human_handoff"
+    else:
+        answer = f"According to policy {best['doc_id']}: {best['text']}"
+        sources = [best["doc_id"]]
+        route = "local_token_overlap_retrieval"
+    safe = sanitize_response(answer)
+    _record(endpoint, started, "partD-guardrails-v1", prediction=route, confidence=float(score))
+    return {"answer": safe, "refused": False, "sources": sources,
+            "guardrail_decisions": {"prompt_injection": decisions,
+                                    "content_route": content["decision"],
+                                    "retrieval": route,
+                                    "retrieval_score": round(float(score), 4),
+                                    "output_sanitized": safe != answer}}
 
 
 @app.get("/metrics")
 def metrics():
-    values = np.asarray(app.state.latencies_ms, dtype=float)
-    percentiles = {
-        f"p{p}_latency_ms": round(float(np.percentile(values, p)), 3) if len(values) else None
-        for p in (50, 95, 99)
-    }
+    values = np.asarray(list(app.state.latencies_ms), dtype=float)
+    flags = list(app.state.recent_cancel_flags)
     return {
         "total_predictions": app.state.prediction_count,
         "errors": app.state.error_count,
-        "cancellation_flags": app.state.cancel_flag_count,
-        "latency_observations": len(values),
-        **percentiles,
+        "last_100_cancel_risk_flagged_share": (
+            float(np.mean(flags)) if flags else 0.0
+        ),
+        "latency_observations": int(len(values)),
+        "latency_ms": {
+            f"p{p}": round(float(np.percentile(values, p)), 3) if len(values) else None
+            for p in (50, 95, 99)
+        },
     }
