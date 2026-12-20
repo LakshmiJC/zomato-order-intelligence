@@ -52,8 +52,8 @@ def main():
     class Net(nn.Module):
         def __init__(self,n):
             super().__init__()
-            self.layers=nn.Sequential(nn.Linear(n,128),nn.ReLU(),nn.BatchNorm1d(128),nn.Dropout(.25),
-                nn.Linear(128,64),nn.ReLU(),nn.BatchNorm1d(64),nn.Dropout(.20),nn.Linear(64,1))
+            self.layers=nn.Sequential(nn.Linear(n,64),nn.ReLU(),nn.BatchNorm1d(64),nn.Dropout(.25),
+                nn.Linear(64,32),nn.ReLU(),nn.BatchNorm1d(32),nn.Dropout(.20),nn.Linear(32,1))
         def forward(self,x): return self.layers(x).squeeze(1)
     model=Net(A.shape[1]).to(device)
     pos=max(1,int((ytr==1).sum())); neg=max(1,int((ytr==0).sum()))
@@ -92,11 +92,11 @@ def main():
     test_metrics={"PR_AUC":float(average_precision_score(yt,pt)),"ROC_AUC":float(roc_auc_score(yt,pt)),
       "precision":precision,"recall":recall,"F1":f1,"cost_INR_per_1000":cost(yt,pt,threshold)}
     # Save state dict and preprocessing object separately; trusted repository artefacts only.
-    torch.save({"state_dict":model.state_dict(),"input_dim":A.shape[1],"hidden":[128,64],"seed":SEED},MODELS/"cancel_mlp.pt")
+    torch.save({"state_dict":model.state_dict(),"input_dim":A.shape[1],"hidden":[64,32],"seed":SEED},MODELS/"cancel_mlp.pt")
     dump(pre,MODELS/"cancel_mlp_preprocessor.joblib",compress=3)
     pd.DataFrame(history).to_csv(REPORTS/"partb_neural_training_history.csv",index=False)
     report=["# Part B — Stage 3: neural-network challenger","",
-      "A compact PyTorch multilayer perceptron (128 and 64 hidden units, ReLU, batch normalisation, dropout) is trained on the same Part A training split. The 20% stratified validation subset is used for early stopping and cost-threshold selection; the Part A test split is used only for final evaluation.",
+      "A compact PyTorch multilayer perceptron (64 and 32 hidden units, ReLU, batch normalisation, dropout) is trained on the same Part A training split. The 20% stratified validation subset is used for early stopping and cost-threshold selection; the Part A test split is used only for final evaluation.",
       f"Runtime device: {device}. Best validation PR-AUC: {best_ap:.5f}. Epochs run: {len(history)}. Positive-class weight: {neg/pos:.4f}.",
       f"Validation-selected threshold: {threshold:.2f}; costs are FN=INR {cost_fn}, FP=INR {cost_fp}.",
       "## Test metrics","",json.dumps(test_metrics,indent=2),"",
@@ -106,6 +106,6 @@ def main():
       "## Limitations","",
       "The synthetic dataset is modest in size. Neural networks are not automatically superior to tree ensembles on tabular data. Model selection should be based on held-out PR-AUC and expected business cost, not architecture complexity.",
       "Saved artefacts: models/cancel_mlp.pt and models/cancel_mlp_preprocessor.joblib. Do not load model files from untrusted sources."]
-    (REPORTS/"partb_neural_challenger.md").write_text("\\n".join(report),encoding="utf-8")
+    (REPORTS/"partb_neural_challenger.md").write_text("\n".join(report),encoding="utf-8")
     print("Neural challenger complete:",test_metrics,"threshold",threshold)
 if __name__=="__main__": main()
