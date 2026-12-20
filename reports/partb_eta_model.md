@@ -118,5 +118,5 @@ Random-forest OOB R²: 0.8637. XGBoost best iteration: 255.
 | distance missing  |   88 | 9.5484 |
 | distance observed | 2304 | 3.2352 |
 
-Saved models/eta_pipeline.joblib: 2456 bytes (under 25 MB: True). SHA-256 data/train.csv: 83e8a8214dfef4b10664dd2c40b250c91d5795d2bd99dcf767db41d364d0db8b. Never load joblib files from untrusted sources.
+Saved models/eta_pipeline.joblib: 2508 bytes (under 25 MB: True). SHA-256 data/train.csv: 83e8a8214dfef4b10664dd2c40b250c91d5795d2bd99dcf767db41d364d0db8b. Never load joblib files from untrusted sources.
 RMSE is the square-root mean squared error and penalises large misses; MAE is average absolute error. ETA is a decision-support estimate, not a delivery guarantee.

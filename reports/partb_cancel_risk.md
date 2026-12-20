@@ -16,6 +16,14 @@ The leakage demonstration is a separate diagnostic only: train a logistic regres
 | logistic_adasyn        |        0.3487 |       0.018  |       0.3432 |
 | random_forest_balanced |        0.3117 |       0.0212 |       0.3076 |
 | xgboost_weighted       |        0.2874 |       0.0207 |       0.2811 |
+| decision_tree_depth5   |        0.2087 |       0.019  |       0.2155 |
+| decision_tree_depth3   |        0.1828 |       0.0093 |       0.1973 |
+| decision_tree_depth2   |        0.1658 |       0.0103 |       0.1805 |
+| decision_tree_pruned_3 |        0.1433 |       0.0228 |       0.1369 |
+| decision_tree_pruned_2 |        0.1046 |       0.0196 |       0.0993 |
+| decision_tree_pruned_4 |        0.097  |       0.026  |       0.1105 |
+| decision_tree_pruned_0 |        0.0881 |       0.0119 |       0.0867 |
+| decision_tree_pruned_1 |        0.0881 |       0.0119 |       0.0867 |
 
 SMOTE and ADASYN are placed inside the imbalanced-learn pipeline, so they operate only on training folds. Validation and test folds are never oversampled.
 ## Cost threshold sweep from out-of-fold training probabilities
@@ -135,6 +143,59 @@ At default 0.50: {
   "cost_INR_per_1000": 6785.117056856187
 }
 Confusion matrix TN=1930, FP=305, FN=55, TP=102. Hand metrics: precision=0.250614, recall=0.649682, F1=0.361702; equality assertions passed.
+## Decision-tree pruning and hand-calculated Gini evidence
+The comparison includes maximum-depth 2, 3 and 5 trees plus five cost-complexity-pruned candidates. Pruning alphas are derived from the training partition only.
+
+Gini impurity = 1 - sum(p_class^2). Weighted child impurity = (n_left/N)*Gini(left) + (n_right/N)*Gini(right); gain = parent impurity - weighted child impurity.
+
+```json
+{
+  "parent_class_counts": [
+    8941,
+    627
+  ],
+  "parent_gini": 0.12247326564440009,
+  "left_class_counts": [
+    7709,
+    334
+  ],
+  "left_gini": 0.07960463781574134,
+  "right_class_counts": [
+    1232,
+    293
+  ],
+  "right_gini": 0.3104335393711368,
+  "weighted_child_gini": 0.1163954065105551,
+  "gini_gain": 0.006077859133844982
+}
+```
+## SHAP explanation and additivity check
+
+```json
+{
+  "status": "passed",
+  "rows_explained": 100,
+  "max_abs_additivity_error": 1.9369922332757028e-14,
+  "mean_abs_shap_top15": {
+    "num__distance_km": 0.10251348188880359,
+    "num__rider_load": 0.05877914186555278,
+    "cat__payment_mode_cod": 0.04102300072258602,
+    "num__distance_rain_interaction": 0.034426862951011654,
+    "num__prep_time_min": 0.0343760283049773,
+    "num__order_value_inr": 0.0341472348495939,
+    "num__restaurant_id": 0.03093090331129893,
+    "num__promo_used": 0.029893578226963348,
+    "num__restaurant_frequency": 0.025008286329367104,
+    "cat__weather_heavy_rain": 0.019748752892815528,
+    "num__order_dayofweek": 0.01883309981283353,
+    "num__order_hour": 0.01531794421289133,
+    "cat__payment_mode_upi": 0.015063025416476744,
+    "num__hour_sin": 0.014892508984644875,
+    "num__items": 0.014528696360783654
+  }
+}
+```
+SHAP explains a random-forest diagnostic model after fitting; it does not affect model selection or threshold tuning. Additivity is checked against positive-class probabilities with tolerance 1e-5.
 ## Model-agnostic feature explanation (permutation importance)
 Computed on the locked test set after model/threshold selection. It is explanatory only and does not feed back into training or tuning.
 
@@ -151,5 +212,5 @@ Computed on the locked test set after model/threshold selection. It is explanato
 | order_value_inr |                      0.003785 | 0.002955 |
 | items           |                      0.002343 | 0.005734 |
 
-Saved models/cancel_pipeline.joblib (2695 bytes; under 25 MB: True) and models/cancel_threshold.json.
+Saved models/cancel_pipeline.joblib (2749 bytes; under 25 MB: True) and models/cancel_threshold.json.
 Only load model files from a trusted repository source.
