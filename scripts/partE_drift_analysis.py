@@ -120,21 +120,23 @@ def make_shifted_test(test: pd.DataFrame) -> tuple[pd.DataFrame, int]:
 
     # All rows, including rows with missing weather, are eligible. First remove
     # any pre-existing heavy_rain labels, then select exactly 25% at random.
-    weather = _weather_values(shifted["weather"]).astype(object)
+    original_weather = _weather_values(shifted["weather"])
+    weather = original_weather.astype(object).copy()
     weather.loc[weather == "heavy_rain"] = "rain"
     target_count = int(round(0.25 * len(shifted)))
     rng = np.random.default_rng(42)
     chosen = rng.choice(len(shifted), size=target_count, replace=False)
     weather.iloc[chosen] = "heavy_rain"
     shifted["weather"] = weather
-    return shifted, int(target_count)
+    relabelled_count = int((original_weather.to_numpy() != weather.to_numpy()).sum())
+    return shifted, int(target_count), relabelled_count
 
 
 def main():
     REPORTS.mkdir(exist_ok=True)
     train = pd.read_csv(DATA / "train.csv")
     test = pd.read_csv(DATA / "test.csv")
-    shifted, target_heavy_rain = make_shifted_test(test)
+    shifted, target_heavy_rain, relabelled_count = make_shifted_test(test)
 
     rows = compare(train, test, "train_reference_vs_test")
     rows += compare(train, shifted, "train_reference_vs_shifted_test")
@@ -158,7 +160,7 @@ def main():
         "distance_shift_km": 4.0,
         "weather_target_share": 0.25,
         "weather_target_heavy_rain_rows": target_heavy_rain,
-        "weather_rows_relabelled": int((shifted["weather"].astype(str) == "heavy_rain").sum()),
+        "weather_rows_relabelled": relabelled_count,
         "weather_final_heavy_rain_rows": int((shifted["weather"].astype(str) == "heavy_rain").sum()),
         "weather_random_seed": 42,
         "numeric_features": NUMERIC,
@@ -190,7 +192,7 @@ def main():
         f"- Reference: data/train.csv ({len(train):,} rows).",
         f"- Normal comparison: data/test.csv ({len(test):,} rows).",
         f"- Shifted test copy: {len(shifted):,} rows; distance_km increased by exactly 4 km.",
-        f"- Weather relabelled with seed 42 until heavy_rain is exactly {target_heavy_rain} rows (25% rounded); missing weather rows were eligible.",
+        f"- Weather relabelled with seed 42; {relabelled_count} labels changed and heavy_rain is exactly {target_heavy_rain} rows (25% rounded). Missing weather rows were eligible.",
         "",
         "## Method",
         "- Numeric inputs: two-sample Kolmogorov–Smirnov test and PSI using up to 10 reference-quantile bins; duplicate edges are dropped and actual bin counts are reported.",
