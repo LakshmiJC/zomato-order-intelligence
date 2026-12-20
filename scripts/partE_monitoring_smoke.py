@@ -22,7 +22,7 @@ def main():
     for _, row in sample.iterrows():
         requests.append({
             "restaurant_id": int(row.restaurant_id), "city": str(row.city),
-            "items": int(row.items), "order_value_inr": float(row.order_value_inr),
+            "items": int(row["items"]), "order_value_inr": float(row.order_value_inr),
             "distance_km": None if pd.isna(row.distance_km) else float(row.distance_km),
             "prep_time_min": None if pd.isna(row.prep_time_min) else float(row.prep_time_min),
             "rider_load": None if pd.isna(row.rider_load) else float(row.rider_load),
