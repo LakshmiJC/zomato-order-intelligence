@@ -1,0 +1,26 @@
+{
+  "reference_rows": 9568,
+  "test_rows": 2392,
+  "simulated_shift_rows": 2392,
+  "numeric_features": [
+    "items",
+    "order_value_inr",
+    "distance_km",
+    "prep_time_min",
+    "rider_load",
+    "promo_used"
+  ],
+  "categorical_features": [
+    "weather"
+  ],
+  "psi_bands": {
+    "below_0.10": "low",
+    "0.10_to_below_0.20": "warning",
+    "0.20_or_more": "material"
+  },
+  "retraining_investigation_rule": "Investigate retraining when at least two monitored features have PSI >= 0.20, or when any material drift coincides with a model-quality gate failure. Do not retrain automatically on PSI alone.",
+  "simulated_shift_material_features": [
+    "distance_km",
+    "weather"
+  ]
+}

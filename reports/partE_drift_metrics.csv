@@ -1,0 +1,15 @@
+comparison,feature,feature_type,ks_statistic,ks_p_value,psi
+train_reference_vs_test,items,numeric,0.014736622073578596,0.7968154021569609,0.0034185962482143934
+train_reference_vs_test,order_value_inr,numeric,0.015468227424749164,0.7460209398970103,0.002694840013086019
+train_reference_vs_test,distance_km,numeric,0.017035953177257524,0.6314108173650619,0.005002595787366846
+train_reference_vs_test,prep_time_min,numeric,0.028532608695652172,0.08766831918561549,0.006463573335438616
+train_reference_vs_test,rider_load,numeric,0.006793478260869565,0.9999912030473368,0.00033045442959677465
+train_reference_vs_test,promo_used,numeric,0.002403846153846154,1.0,0.0
+train_reference_vs_test,weather,categorical,,,0.0002845576042431554
+train_reference_vs_simulated_shift,items,numeric,0.014736622073578596,0.7968154021569609,0.0034185962482143934
+train_reference_vs_simulated_shift,order_value_inr,numeric,0.015468227424749164,0.7460209398970103,0.002694840013086019
+train_reference_vs_simulated_shift,distance_km,numeric,0.4424122073578595,9.22e-321,2.099354827276801
+train_reference_vs_simulated_shift,prep_time_min,numeric,0.028532608695652172,0.08766831918561549,0.006463573335438616
+train_reference_vs_simulated_shift,rider_load,numeric,0.006793478260869565,0.9999912030473368,0.00033045442959677465
+train_reference_vs_simulated_shift,promo_used,numeric,0.002403846153846154,1.0,0.0
+train_reference_vs_simulated_shift,weather,categorical,,,2.2953288825927847
