@@ -36,6 +36,14 @@ python scripts/partb_cancel.py
 python scripts/partb_neural.py
 ```
 
-Optional libraries: `xgboost`, `imbalanced-learn`, `shap`, and `torch`. Scripts report when optional packages are unavailable. Install them in the Colab runtime before running the relevant comparisons. Keep the final dependency versions pinned in `requirements.txt`.
+Optional experiment libraries: `xgboost`, `imbalanced-learn`, `shap`, and `torch`. Install the optional packages in Colab before running Part B so all rubric comparisons can execute:
+
+```bash
+pip install xgboost imbalanced-learn shap torch
+```
+
+The ETA script writes a reproducible `experiments/experiment_log.csv` with `params_json`, one row per KNN cross-validation setting, each validation candidate, and one locked final test evaluation. It does not invent historical runs or repeatedly score the test set. The cancellation script compares depth-limited and cost-complexity-pruned decision trees alongside the classifier approaches, calculates root-split Gini impurity from observed class counts, and attempts a SHAP TreeExplainer additivity check. If SHAP cannot run, its explicit failure reason is recorded in the report rather than claiming a successful explanation.
+
+The neural challenger uses 64/32 hidden units. Its report and saved state dictionary are regenerated when the script is run. Keep optional package versions pinned in a separate experiment requirements file if they are not required by the serving container.
 
 **Important:** generated metric values are only valid after running the scripts in the repository environment. Review the generated Markdown reports and understand the assumptions before submission.
