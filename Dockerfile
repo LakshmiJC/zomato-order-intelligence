@@ -14,6 +14,8 @@ COPY data ./data
 COPY models ./models
 COPY src ./src
 COPY guardrails ./guardrails
+COPY scripts ./scripts
+COPY chroma_store ./chroma_store
 
 EXPOSE 8000
 
