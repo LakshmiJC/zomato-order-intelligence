@@ -44,7 +44,11 @@ def main():
     counts=pd.Series(y).value_counts().sort_index(); dummy=np.zeros(len(yt),dtype=int)
     dummy_acc=float(accuracy_score(yt,dummy)); no_skill=float(y.mean())
     cv=StratifiedKFold(n_splits=5,shuffle=True,random_state=SEED); pre=build_preprocessor(X,True)
+    from sklearn.tree import DecisionTreeClassifier
     candidates={
+      "decision_tree_depth2":Pipeline([("pre",pre),("model",DecisionTreeClassifier(max_depth=2,class_weight="balanced",random_state=SEED))]),
+      "decision_tree_depth3":Pipeline([("pre",pre),("model",DecisionTreeClassifier(max_depth=3,class_weight="balanced",random_state=SEED))]),
+      "decision_tree_depth5":Pipeline([("pre",pre),("model",DecisionTreeClassifier(max_depth=5,class_weight="balanced",random_state=SEED))]),
       "logistic_default":Pipeline([("pre",pre),("model",LogisticRegression(max_iter=3000,random_state=SEED))]),
       "logistic_balanced":Pipeline([("pre",pre),("model",LogisticRegression(max_iter=3000,class_weight="balanced",random_state=SEED))]),
       "random_forest_balanced":Pipeline([("pre",pre),("model",RandomForestClassifier(n_estimators=350,min_samples_leaf=2,class_weight="balanced",random_state=SEED,n_jobs=-1))])}
@@ -59,6 +63,63 @@ def main():
         scale=float((y==0).sum()/max(1,(y==1).sum()))
         candidates["xgboost_weighted"]=Pipeline([("pre",pre),("model",XGBClassifier(n_estimators=500,max_depth=4,learning_rate=.04,subsample=.85,colsample_bytree=.85,scale_pos_weight=scale,eval_metric="aucpr",random_state=SEED,n_jobs=-1))])
     except Exception as exc: print("XGBoost unavailable:",repr(exc))
+    # Cost-complexity pruning alphas are derived from training data only.
+    tree_base=Pipeline([("pre",build_preprocessor(X,True)),
+        ("model",DecisionTreeClassifier(class_weight="balanced",random_state=SEED))])
+    tree_base.fit(X,y)
+    tree_x=tree_base.named_steps["pre"].transform(X)
+    pruning_path=tree_base.named_steps["model"].cost_complexity_pruning_path(tree_x,y)
+    alphas=np.unique(np.quantile(pruning_path.ccp_alphas,[0.0,.25,.5,.75,1.0]))
+    for i,alpha in enumerate(alphas):
+        candidates[f"decision_tree_pruned_{i}"]=Pipeline([
+            ("pre",build_preprocessor(X,True)),
+            ("model",DecisionTreeClassifier(class_weight="balanced",random_state=SEED,ccp_alpha=float(alpha)))
+        ])
+    # Hand-calculate Gini using unweighted observed class counts at the root split.
+    raw_tree=tree_base.named_steps["model"].tree_
+    leaf=tree_base.named_steps["model"].apply(tree_x)
+    root_left=int(raw_tree.children_left[0]); root_right=int(raw_tree.children_right[0])
+    left_mask=leaf==root_left; right_mask=leaf==root_right
+    # For a deeper tree, use root-child membership via decision_path.
+    path=tree_base.named_steps["model"].decision_path(tree_x).toarray()
+    left_mask=path[:,root_left].astype(bool); right_mask=path[:,root_right].astype(bool)
+    def gini_counts(labels):
+        counts=np.bincount(labels.astype(int),minlength=2); total=counts.sum()
+        return counts.tolist(), float(1.0-np.sum((counts/total)**2)) if total else 0.0
+    parent_counts,parent_gini=gini_counts(y)
+    left_counts,left_gini=gini_counts(y[left_mask]); right_counts,right_gini=gini_counts(y[right_mask])
+    nl,nr=int(left_mask.sum()),int(right_mask.sum()); total=nl+nr
+    weighted_child=(nl/total)*left_gini+(nr/total)*right_gini if total else 0.0
+    gini_evidence={"parent_class_counts":parent_counts,"parent_gini":parent_gini,
+        "left_class_counts":left_counts,"left_gini":left_gini,
+        "right_class_counts":right_counts,"right_gini":right_gini,
+        "weighted_child_gini":weighted_child,"gini_gain":parent_gini-weighted_child}
+    # SHAP TreeExplainer is optional and strictly post-hoc.
+    shap_evidence={"status":"not_run","reason":"SHAP package unavailable or unsupported"}
+    try:
+        import shap
+        rf_candidate=candidates["random_forest_balanced"]
+        rf_candidate.fit(X,y)
+        sample=Xt.iloc[:min(100,len(Xt))]
+        transformed_sample=rf_candidate.named_steps["pre"].transform(sample)
+        explainer=shap.TreeExplainer(rf_candidate.named_steps["model"])
+        sv=explainer.shap_values(transformed_sample)
+        expected=np.asarray(explainer.expected_value).reshape(-1)
+        if isinstance(sv,list):
+            positive_sv=np.asarray(sv[-1]); base=float(expected[-1])
+        else:
+            sv=np.asarray(sv)
+            positive_sv=sv[:,:,1] if sv.ndim==3 else sv
+            base=float(expected[-1])
+        probabilities=rf_candidate.predict_proba(sample)[:,1]
+        additivity_error=float(np.max(np.abs(base+positive_sv.sum(axis=1)-probabilities)))
+        shap_evidence={"status":"passed" if additivity_error<=1e-5 else "additivity_check_failed",
+            "rows_explained":len(sample),"max_abs_additivity_error":additivity_error,
+            "mean_abs_shap_top15":dict(sorted(zip(
+                rf_candidate.named_steps["pre"].get_feature_names_out().tolist(),
+                np.abs(positive_sv).mean(axis=0).tolist()),key=lambda item:item[1],reverse=True)[:15])}
+    except Exception as exc:
+        shap_evidence={"status":"not_run","reason":f"{type(exc).__name__}: {exc}"}
     # Explicit leakage demonstration only; never used for model selection or deployment.
     leak_cols=["refund_issued","delivery_time_min"]
     leak_x=X.copy()
@@ -117,6 +178,13 @@ def main():
     f"Chosen threshold: {threshold:.2f}; selected using training OOF probabilities only.",
     "## Locked test results","At selected threshold: "+json.dumps(locked,indent=2),"At default 0.50: "+json.dumps(default,indent=2),
     f"Confusion matrix TN={tn}, FP={fp}, FN={fn}, TP={tp}. Hand metrics: precision={hp:.6f}, recall={hr:.6f}, F1={hf:.6f}; equality assertions passed.",
+    "## Decision-tree pruning and hand-calculated Gini evidence",
+    "The comparison includes maximum-depth 2, 3 and 5 trees plus five cost-complexity-pruned candidates. Pruning alphas are derived from the training partition only.",
+    "", "Gini impurity = 1 - sum(p_class^2). Weighted child impurity = (n_left/N)*Gini(left) + (n_right/N)*Gini(right); gain = parent impurity - weighted child impurity.",
+    "", "```json", json.dumps(gini_evidence,indent=2), "```",
+    "## SHAP explanation and additivity check",
+    "", "```json", json.dumps(shap_evidence,indent=2), "```",
+    "SHAP explains a random-forest diagnostic model after fitting; it does not affect model selection or threshold tuning. Additivity is checked against positive-class probabilities with tolerance 1e-5.",
     "## Model-agnostic feature explanation (permutation importance)",
     "Computed on the locked test set after model/threshold selection. It is explanatory only and does not feed back into training or tuning.",
     "", explanation_table.to_markdown(index=False, floatfmt=".6f"), "",
