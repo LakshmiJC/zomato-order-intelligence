@@ -1,87 +1,75 @@
-"""Generate 200 local API requests and record latency/monitoring evidence."""
+"""Run 200 API calls through TestClient and save monitoring evidence."""
 from __future__ import annotations
+
 import json
 import sys
 import time
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
-import requests
+from fastapi.testclient import TestClient
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-BASE_URL = "http://127.0.0.1:8000"
-N_REQUESTS = 200
-
-
-def sample_payload(row):
-    return {
-        "restaurant_id": int(row.restaurant_id),
-        "city": str(row.city),
-        "items": int(row.items),
-        "order_value_inr": float(row.order_value_inr),
-        "distance_km": None if pd.isna(row.distance_km) else float(row.distance_km),
-        "prep_time_min": None if pd.isna(row.prep_time_min) else float(row.prep_time_min),
-        "rider_load": None if pd.isna(row.rider_load) else float(row.rider_load),
-        "weather": str(row.weather),
-        "payment_mode": str(row.payment_mode),
-        "promo_used": int(row.promo_used),
-        "order_value_outlier": bool(row.order_value_outlier),
-        "order_ts": str(row.order_ts),
-    }
+from app.main import app
 
 
 def main():
-    frame = pd.read_csv(ROOT / "data/test_imputed.csv").head(20)
-    payloads = [sample_payload(row) for row in frame.itertuples(index=False)]
-    rows = []
-    for i in range(N_REQUESTS):
-        endpoint = "/eta" if i % 2 == 0 else "/cancellation"
-        payload = payloads[i % len(payloads)]
-        start = time.perf_counter()
-        response = requests.post(BASE_URL + endpoint, json=payload, timeout=30)
-        elapsed = (time.perf_counter() - start) * 1000
-        rows.append({
-            "request_id": i + 1,
-            "endpoint": endpoint,
-            "status_code": response.status_code,
-            "latency_ms_client": elapsed,
-            "success": response.status_code == 200,
+    sample = pd.read_csv(ROOT / "data" / "test_imputed.csv").head(20)
+    requests = []
+    for _, row in sample.iterrows():
+        requests.append({
+            "restaurant_id": int(row.restaurant_id), "city": str(row.city),
+            "items": int(row.items), "order_value_inr": float(row.order_value_inr),
+            "distance_km": None if pd.isna(row.distance_km) else float(row.distance_km),
+            "prep_time_min": None if pd.isna(row.prep_time_min) else float(row.prep_time_min),
+            "rider_load": None if pd.isna(row.rider_load) else float(row.rider_load),
+            "weather": str(row.weather), "payment_mode": str(row.payment_mode),
+            "promo_used": int(row.promo_used),
+            "order_value_outlier": bool(row.order_value_outlier),
+            "order_ts": str(row.order_ts),
         })
-    results = pd.DataFrame(rows)
-    (ROOT / "reports").mkdir(exist_ok=True)
-    results.to_csv(ROOT / "reports/partE_api_load_test.csv", index=False)
-    metrics = requests.get(BASE_URL + "/metrics", timeout=15).json()
-    expected_success = int(results.success.sum())
-    latency = results.loc[results.success, "latency_ms_client"]
+
+    observations = []
+    with TestClient(app) as client:
+        for i in range(200):
+            endpoint = "/predict/eta" if i % 2 == 0 else "/predict/cancel-risk"
+            start = time.perf_counter()
+            response = client.post(endpoint, json=requests[i % len(requests)])
+            elapsed = (time.perf_counter() - start) * 1000
+            observations.append({"endpoint": endpoint, "status": response.status_code,
+                                 "latency_ms": elapsed})
+            if response.status_code != 200:
+                raise RuntimeError(f"Request {i + 1} failed: {response.status_code} {response.text}")
+        metrics = client.get("/metrics").json()
+        safe_lines = (ROOT / "logs" / "predictions.jsonl").read_text(encoding="utf-8").splitlines()[-20:]
+
+    latency = np.asarray([x["latency_ms"] for x in observations], dtype=float)
     summary = {
-        "requests_sent": N_REQUESTS,
-        "successful_requests": expected_success,
-        "failed_requests": int((~results.success).sum()),
-        "eta_requests": int((results.endpoint == "/eta").sum()),
-        "cancellation_requests": int((results.endpoint == "/cancellation").sum()),
-        "client_latency_p50_ms": float(latency.quantile(.50)),
-        "client_latency_p95_ms": float(latency.quantile(.95)),
-        "client_latency_p99_ms": float(latency.quantile(.99)),
-        "api_metrics_after_load": metrics,
+        "requests_sent": 200, "successful_requests": sum(x["status"] == 200 for x in observations),
+        "failed_requests": sum(x["status"] != 200 for x in observations),
+        "client_latency_p50_ms": float(np.percentile(latency, 50)),
+        "client_latency_p95_ms": float(np.percentile(latency, 95)),
+        "client_latency_p99_ms": float(np.percentile(latency, 99)),
+        "api_metrics": metrics,
     }
-    (ROOT / "reports/partE_monitoring_summary.json").write_text(
-        json.dumps(summary, indent=2), encoding="utf-8"
-    )
-    lines = [
-        "# Part E — API load and monitoring smoke test", "",
-        f"- Requests sent: {N_REQUESTS}",
-        f"- Successful: {expected_success}; failed: {summary['failed_requests']}",
-        f"- ETA requests: {summary['eta_requests']}; cancellation requests: {summary['cancellation_requests']}",
-        f"- Client-observed P50/P95/P99 latency (ms): {summary['client_latency_p50_ms']:.3f} / {summary['client_latency_p95_ms']:.3f} / {summary['client_latency_p99_ms']:.3f}",
-        "",
-        "## API-side monitoring counters", "",
-        json.dumps(metrics, indent=2), "",
-        "Latency percentiles are measured over successful HTTP requests from this Colab client. API-side percentiles are measured inside the application. These are in-process counters for this demonstration, not a distributed production monitoring backend.",
+    reports = ROOT / "reports"
+    reports.mkdir(exist_ok=True)
+    (reports / "partE_monitoring_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    (reports / "partE_monitoring_sample_logs.jsonl").write_text("\n".join(safe_lines) + "\n", encoding="utf-8")
+    report = [
+        "# Part E — API monitoring verification", "",
+        f"- Requests: {summary['requests_sent']}; successful: {summary['successful_requests']}; failed: {summary['failed_requests']}.",
+        f"- Client P50/P95/P99 latency: {summary['client_latency_p50_ms']:.3f} / {summary['client_latency_p95_ms']:.3f} / {summary['client_latency_p99_ms']:.3f} ms.",
+        f"- API metrics: `{json.dumps(metrics, sort_keys=True)}`", "",
+        "P99 is the latency below which 99% of these requests completed; it is higher than the average/median because it captures the slow tail. These are local TestClient measurements, not production-network latency.", "",
+        "The 20 sample JSONL records are in `partE_monitoring_sample_logs.jsonl`. Logs contain timestamps, endpoint, model version, prediction/confidence, latency and flags only; request bodies and identifiers are excluded.", "",
     ]
-    (ROOT / "reports/partE_monitoring.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(pd.Series(summary).to_string())
+    (reports / "partE_monitoring.md").write_text("\n".join(report), encoding="utf-8")
+    print(json.dumps(summary, indent=2))
+    print("Monitoring smoke test: 200/200 requests passed.")
 
 
 if __name__ == "__main__":
