@@ -69,6 +69,31 @@ async def lifespan(app: FastAPI):
     app.state.error_count = 0
     app.state.recent_cancel_flags = deque(maxlen=100)
     app.state.latencies_ms = deque(maxlen=10000)
+
+    # Load the same retrieval components used by the Part D evaluation.
+    from sentence_transformers import SentenceTransformer, CrossEncoder
+    import chromadb
+    from scripts.partd_rag_grounded_answers import (
+        expand_query_for_policy_retrieval, bm25_scores
+    )
+    app.state.support_encoder = SentenceTransformer(
+        "sentence-transformers/all-MiniLM-L6-v2", device="cpu"
+    )
+    app.state.support_cross_encoder = CrossEncoder(
+        "cross-encoder/ms-marco-MiniLM-L-6-v2", device="cpu"
+    )
+    app.state.support_collection = chromadb.PersistentClient(
+        path=str(ROOT / "chroma_store")
+    ).get_collection("zomato_help_center")
+    app.state.support_docs = json.loads(
+        (DATA_DIR / "help_center.json").read_text(encoding="utf-8")
+    )
+    if app.state.support_collection.count() != len(app.state.support_docs):
+        raise RuntimeError(
+            "Part D Chroma index is missing or stale; run scripts/partd_build_index.py."
+        )
+    # Selected by the Part D golden/OOS threshold sweep (best combined score).
+    app.state.support_similarity_threshold = 0.25
     yield
 
 
@@ -219,32 +244,81 @@ def support_ask(payload: SupportRequest):
                     "prompt_injection": decisions, "content_route": content["decision"],
                     "output_sanitized": answer != content["response"]}}
 
-    # Lightweight local token-overlap retrieval over the Part D help-centre corpus.
-    docs = json.loads((DATA_DIR / "help_center.json").read_text(encoding="utf-8"))
-    import re
-    query_tokens = set(re.findall(r"[a-z0-9]+", payload.message.lower()))
-    ranked = []
-    for doc in docs:
-        tokens = set(re.findall(r"[a-z0-9]+", str(doc["text"]).lower()))
-        score = len(query_tokens & tokens) / max(1, len(query_tokens))
-        ranked.append((score, doc))
-    score, best = max(ranked, key=lambda item: item[0])
-    if score < 0.08:
-        answer = "I don't have enough verified policy information to answer that. Please contact customer support."
+    # Dense Chroma similarity is the independent OOS gate. The answer itself
+    # comes from hybrid RRF candidates reranked by the Part D cross-encoder.
+    import numpy as np
+    docs = app.state.support_docs
+    indexed_texts = [f"{d['doc_id']}: {d['text']}" for d in docs]
+    doc_ids = [d["doc_id"] for d in docs]
+    query_vector = app.state.support_encoder.encode(
+        [payload.message], convert_to_numpy=True, normalize_embeddings=True
+    ).astype(np.float32)
+    dense = app.state.support_collection.query(
+        query_embeddings=query_vector.tolist(),
+        n_results=len(docs),
+        include=["documents", "metadatas", "distances"],
+    )
+    dense_ids = [m["doc_id"] for m in dense["metadatas"][0]]
+    dense_scores = [1.0 - float(distance) for distance in dense["distances"][0]]
+    dense_score = max(dense_scores) if dense_scores else 0.0
+
+    if dense_score < app.state.support_similarity_threshold:
+        answer = "I don't have information about that. Please contact support."
         sources = []
-        route = "human_handoff"
-    else:
-        answer = f"According to policy {best['doc_id']}: {best['text']}"
-        sources = [best["doc_id"]]
-        route = "local_token_overlap_retrieval"
+        route = "refused_below_dense_similarity_threshold"
+        safe = sanitize_response(answer)
+        _record(endpoint, started, "partD-hybrid-rag-v2",
+                prediction=route, confidence=float(dense_score))
+        return {
+            "answer": safe, "refused": True, "sources": [],
+            "guardrail_decisions": {
+                "prompt_injection": decisions,
+                "content_route": content["decision"],
+                "retrieval": route,
+                "dense_cosine_similarity": round(float(dense_score), 4),
+                "similarity_threshold": app.state.support_similarity_threshold,
+                "output_sanitized": safe != answer,
+            },
+        }
+
+    from scripts.partd_rag_grounded_answers import (
+        expand_query_for_policy_retrieval, bm25_scores
+    )
+    dense_order = [doc_ids.index(doc_id) for doc_id in dense_ids]
+    bm_scores = bm25_scores(payload.message, indexed_texts)
+    bm_order = list(np.argsort(-bm_scores, kind="stable"))
+    fused = {}
+    for rank, idx in enumerate(dense_order[:10], start=1):
+        fused[idx] = fused.get(idx, 0.0) + 1.0 / (60 + rank)
+    for rank, idx in enumerate(bm_order[:10], start=1):
+        fused[idx] = fused.get(idx, 0.0) + 1.0 / (60 + rank)
+    candidates = sorted(fused, key=lambda idx: -fused[idx])[:10]
+    expanded_query = expand_query_for_policy_retrieval(payload.message)
+    pairs = [(expanded_query, indexed_texts[idx]) for idx in candidates]
+    cross_scores = np.asarray(
+        app.state.support_cross_encoder.predict(pairs), dtype=float
+    )
+    best_idx = candidates[int(np.argmax(cross_scores))]
+    best = docs[best_idx]
+    answer = (
+        f"According to policy {best['doc_id']}: {best['text']}"
+    )
     safe = sanitize_response(answer)
-    _record(endpoint, started, "partD-guardrails-v1", prediction=route, confidence=float(score))
-    return {"answer": safe, "refused": False, "sources": sources,
-            "guardrail_decisions": {"prompt_injection": decisions,
-                                    "content_route": content["decision"],
-                                    "retrieval": route,
-                                    "retrieval_score": round(float(score), 4),
-                                    "output_sanitized": safe != answer}}
+    sources = [best["doc_id"]]
+    route = "hybrid_rrf_top10_cross_encoder"
+    _record(endpoint, started, "partD-hybrid-rag-v2",
+            prediction=route, confidence=float(dense_score))
+    return {
+        "answer": safe, "refused": False, "sources": sources,
+        "guardrail_decisions": {
+            "prompt_injection": decisions,
+            "content_route": content["decision"],
+            "retrieval": route,
+            "dense_cosine_similarity": round(float(dense_score), 4),
+            "similarity_threshold": app.state.support_similarity_threshold,
+            "output_sanitized": safe != answer,
+        },
+    }
 
 
 @app.get("/metrics")
