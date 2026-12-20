@@ -28,6 +28,16 @@ Isolation Forest uses items, order_value_inr, distance_km, prep_time_min and rid
 
 The log1p transform compresses the right tail of positive order values. This can reduce the influence of extreme high-value baskets on the mean and standard deviation, changing which observations cross the absolute z-score threshold.
 
+## Isolation Forest contamination sensitivity
+
+|   contamination | method                                 |   flagged_count |   true_positives |   precision |   recall |     f1 |
+|----------------:|:---------------------------------------|----------------:|-----------------:|------------:|---------:|-------:|
+|          0.0050 | Isolation Forest (contamination=0.005) |              60 |               60 |      1.0000 |   0.5000 | 0.6667 |
+|          0.0100 | Isolation Forest (contamination=0.010) |             120 |              119 |      0.9917 |   0.9917 | 0.9917 |
+|          0.0200 | Isolation Forest (contamination=0.020) |             240 |              120 |      0.5000 |   1.0000 | 0.6667 |
+
+The three models use identical features and random_state=42; only the contamination parameter changes. Contamination controls the expected proportion of observations labelled as outliers, so compare flagged volume as well as precision, recall and F1 against the supplied anomaly labels.
+
 ## Provisional selection
 
 By F1 on the supplied labelled anomaly IDs, the best of the three evaluated methods is: Z-score (raw order value, |z| > 3) (F1=1.0000).
@@ -36,4 +46,4 @@ Review precision, recall, operational review capacity and the business cost of m
 ## Reproducibility
 
 Run: python scripts/partc_anomaly_detection.py
-Outputs: reports/partc_anomaly_comparison.csv, reports/partc_anomaly_sensitivity.csv, data/anomaly_predictions.csv, and this report.
+Outputs: reports/partc_anomaly_comparison.csv, reports/partc_anomaly_sensitivity.csv, reports/partc_isolation_forest_sensitivity.csv, data/anomaly_predictions.csv, and this report.

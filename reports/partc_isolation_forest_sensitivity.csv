@@ -1,0 +1,4 @@
+contamination,method,flagged_count,true_positives,precision,recall,f1
+0.005,Isolation Forest (contamination=0.005),60,60,1.0,0.5,0.6666666666666666
+0.01,Isolation Forest (contamination=0.010),120,119,0.9916666666666667,0.9916666666666667,0.9916666666666667
+0.02,Isolation Forest (contamination=0.020),240,120,0.5,1.0,0.6666666666666666
