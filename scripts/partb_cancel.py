@@ -102,6 +102,8 @@ def main():
         rf_candidate.fit(X,y)
         sample=Xt.iloc[:min(100,len(Xt))]
         transformed_sample=rf_candidate.named_steps["pre"].transform(sample)
+        if hasattr(transformed_sample,"toarray"):
+            transformed_sample=transformed_sample.toarray()
         explainer=shap.TreeExplainer(rf_candidate.named_steps["model"])
         sv=explainer.shap_values(transformed_sample)
         expected=np.asarray(explainer.expected_value).reshape(-1)
