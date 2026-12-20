@@ -4,13 +4,13 @@
 
 ### ADR-01 — Reuse the Part B models through a shared feature transformer
 - **Context:** Training and API serving must apply identical feature engineering; duplicating transformations risks parity failures.
-- **Decision:** Add `src.serving_features.build_features` as the first step in both saved pipelines, preserving the original preprocessing and estimator steps. Verify predictions against the original Part B pipelines before saving.
+- **Decision:** Add src.serving_features.build_features as the first step in both saved pipelines, preserving the original preprocessing and estimator steps. Verify predictions against the original Part B pipelines before saving.
 - **Consequence:** API requests can contain raw order fields and the feature logic is version-controlled. Model artifacts must be loaded only with the matching trusted source module and compatible Python/scikit-learn environment.
 
-### ADR-02 — Use local deterministic support retrieval and guards
-- **Context:** The project must be reproducible without paid API credentials or network model calls.
-- **Decision:** Reuse Part D input/output guards and retrieve from `data/help_center.json` using transparent token overlap.
-- **Consequence:** Low-cost, repeatable and inspectable behaviour; weaker semantic recall than a production embedding/RAG system. Unsupported questions route to human support.
+### ADR-02 — Use local hybrid retrieval and guards
+- **Context:** The project must be reproducible without paid API credentials or network model calls while improving policy retrieval beyond keyword overlap.
+- **Decision:** Reuse Part D input/output guards. Retrieve from the locally persisted Chroma index using all-MiniLM-L6-v2 dense embeddings, combine dense results with BM25 using reciprocal-rank fusion (RRF), and rerank candidates with the local CrossEncoder. Apply the configured out-of-scope similarity gate and cite the selected policy source.
+- **Consequence:** Retrieval is reproducible and does not require paid inference APIs. It adds local model dependencies and startup cost; relevance remains limited by the small synthetic policy corpus and must be evaluated with the golden set. Unsupported questions route to human support.
 
 ### ADR-03 — Treat cancellation scores as triage, not automated decisions
 - **Context:** The positive class is rare and false negatives and false positives have different assumed costs.
