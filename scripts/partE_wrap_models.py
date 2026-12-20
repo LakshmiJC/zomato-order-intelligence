@@ -1,6 +1,13 @@
 """Wrap Part B estimators with shared raw-input feature engineering."""
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 import joblib
 import numpy as np
 import pandas as pd
@@ -9,7 +16,6 @@ from sklearn.pipeline import Pipeline
 
 from src.serving_features import build_features
 
-ROOT = __import__("pathlib").Path(__file__).resolve().parents[1]
 MODELS = ROOT / "models"
 DATA = ROOT / "data"
 
