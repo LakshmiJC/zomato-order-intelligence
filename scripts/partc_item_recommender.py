@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 REPORTS = ROOT / "reports"
 RANDOM_STATE = 42
-NEIGHBOURS = 3
+NEIGHBOURS = 10
 TARGET_USERS = [1, 2, 3]
 
 
@@ -111,7 +111,7 @@ def main():
 
     metrics = pd.DataFrame([
         {"model": "Global-mean baseline", "rmse": baseline_rmse},
-        {"model": "Mean-centred item-based (top 3 positive neighbours)", "rmse": item_rmse},
+        {"model": "Mean-centred item-based (top 10 positive neighbours)", "rmse": item_rmse},
     ])
     metrics.to_csv(REPORTS / "partc_recommender_metrics.csv", index=False)
 
