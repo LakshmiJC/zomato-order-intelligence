@@ -1,0 +1,4 @@
+risk_band,probability,action
+low,below 0.08,No action; continue normal fulfilment.
+medium,0.08 to below 0.20,Proactive confirmation; do not cancel automatically.
+high,0.20 or above,Route to human support/operations for review; no automatic adverse action.

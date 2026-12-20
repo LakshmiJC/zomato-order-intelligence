@@ -1,0 +1,39 @@
+file,column_or_key,classification,decision
+orders.csv,order_id,direct identifier,exclude from serving logs; restrict access
+orders.csv,customer_id,direct identifier,exclude from serving logs; restrict access
+orders.csv,restaurant_id,direct identifier,exclude from serving logs; restrict access
+orders.csv,order_ts,quasi-identifier,minimise; generalise or redact where not needed
+orders.csv,city,quasi-identifier,minimise; generalise or redact where not needed
+orders.csv,items,non-identifying feature/attribute,retain only for stated project purpose
+orders.csv,order_value_inr,non-identifying feature/attribute,retain only for stated project purpose
+orders.csv,distance_km,non-identifying feature/attribute,retain only for stated project purpose
+orders.csv,prep_time_min,non-identifying feature/attribute,retain only for stated project purpose
+orders.csv,rider_load,non-identifying feature/attribute,retain only for stated project purpose
+orders.csv,weather,non-identifying feature/attribute,retain only for stated project purpose
+orders.csv,payment_mode,non-identifying feature/attribute,retain only for stated project purpose
+orders.csv,promo_used,non-identifying feature/attribute,retain only for stated project purpose
+orders.csv,delivery_time_min,non-identifying feature/attribute,retain only for stated project purpose
+orders.csv,cancelled,non-identifying feature/attribute,retain only for stated project purpose
+orders.csv,refund_issued,non-identifying feature/attribute,retain only for stated project purpose
+customers.csv,customer_id,direct identifier,exclude from serving logs; restrict access
+customers.csv,city,quasi-identifier,minimise; generalise or redact where not needed
+customers.csv,monthly_orders,non-identifying feature/attribute,retain only for stated project purpose
+customers.csv,avg_order_value_inr,non-identifying feature/attribute,retain only for stated project purpose
+customers.csv,promo_share,non-identifying feature/attribute,retain only for stated project purpose
+customers.csv,late_night_share,non-identifying feature/attribute,retain only for stated project purpose
+restaurants.csv,restaurant_id,direct identifier,exclude from serving logs; restrict access
+restaurants.csv,cuisine,non-identifying feature/attribute,retain only for stated project purpose
+restaurants.csv,rating,non-identifying feature/attribute,retain only for stated project purpose
+restaurants.csv,avg_prep_min,non-identifying feature/attribute,retain only for stated project purpose
+restaurants.csv,price_tier,non-identifying feature/attribute,retain only for stated project purpose
+interactions.csv,user_id,direct identifier,exclude from serving logs; restrict access
+interactions.csv,restaurant_id,direct identifier,exclude from serving logs; restrict access
+interactions.csv,rating,non-identifying feature/attribute,retain only for stated project purpose
+tickets.csv,ticket_id,direct identifier,exclude from serving logs; restrict access
+tickets.csv,text,potentially identifying free text,do not copy into prediction logs; redact before analytics
+tickets.csv,category,non-identifying feature/attribute,retain only for stated project purpose
+anomaly_truth.csv,order_id,direct identifier,exclude from serving logs; restrict access
+help_center.json,doc_id,non-identifying synthetic policy/evaluation content,retain; do not place user prompts or personal data in this corpus
+help_center.json,text,non-identifying synthetic policy/evaluation content,retain; do not place user prompts or personal data in this corpus
+golden_set.json,expected_doc_id,non-identifying synthetic policy/evaluation content,retain; do not place user prompts or personal data in this corpus
+golden_set.json,question,non-identifying synthetic policy/evaluation content,retain; do not place user prompts or personal data in this corpus
